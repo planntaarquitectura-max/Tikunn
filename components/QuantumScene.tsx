@@ -90,7 +90,7 @@ const InnerGalaxy = () => {
             ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x, s, 0.08));
         }
         if (mat.current) {
-            const c = 1 + near * 0.6;
+            const c = 1.7 + near * 0.8;
             mat.current.color.lerp(new THREE.Color(c, c, c), 0.08);
         }
     });
@@ -127,7 +127,7 @@ const CosmosCore = () => {
     return (
         <mesh ref={ref} position={[0, 0.5, 0]} renderOrder={0}>
             <sphereGeometry args={[0.49, 64, 64]} />
-            <meshBasicMaterial map={tex} side={THREE.BackSide} toneMapped={false} />
+            <meshBasicMaterial map={tex} side={THREE.BackSide} toneMapped={false} color={[2.1, 1.85, 1.5]} />
         </mesh>
     );
 };
@@ -155,6 +155,56 @@ const CosmosDust = () => {
     );
 };
 
+/* Textura de degradado radial para resplandor y destellos (sin posprocesado) */
+const radialTex = (stops: [number, string][]) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d')!;
+    const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    stops.forEach(([o, col]) => grd.addColorStop(o, col));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+};
+
+/* Resplandor dorado suave alrededor de la esfera (efecto bloom) */
+const Halo = () => {
+    const tex = React.useMemo(() => radialTex([[0, 'rgba(255,214,140,0.85)'], [0.3, 'rgba(240,190,100,0.45)'], [0.6, 'rgba(220,170,90,0.12)'], [1, 'rgba(220,170,90,0)']]), []);
+    const ref = useRef<THREE.Mesh>(null);
+    useFrame(({ clock }) => {
+        const near = Math.max(0, 1 - nearSphere() / 0.6);
+        const s = 1 + Math.sin(clock.elapsedTime * 0.6) * 0.03 + near * 0.12;
+        if (ref.current) ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x, s, 0.06));
+    });
+    return (
+        <Billboard position={[0, 0.5, 0]}>
+            <mesh ref={ref} position={[0, 0, -0.6]} renderOrder={-1}>
+                <planeGeometry args={[3.2, 3.2]} />
+                <meshBasicMaterial map={tex} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </mesh>
+        </Billboard>
+    );
+};
+
+/* Destello especular fotográfico sobre el cristal */
+const Highlight = () => {
+    const tex = React.useMemo(() => radialTex([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,250,235,0.7)'], [0.6, 'rgba(255,240,210,0.15)'], [1, 'rgba(255,240,210,0)']]), []);
+    return (
+        <Billboard position={[0, 0.5, 0]}>
+            <mesh position={[-0.2, 0.24, 0.48]} rotation={[0, 0, 0.7]} renderOrder={4}>
+                <planeGeometry args={[0.26, 0.15]} />
+                <meshBasicMaterial map={tex} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </mesh>
+            <mesh position={[0.22, -0.26, 0.48]} renderOrder={4}>
+                <planeGeometry args={[0.12, 0.12]} />
+                <meshBasicMaterial map={tex} transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </mesh>
+        </Billboard>
+    );
+};
+
 const CentralDroplet = () => {
     const tilt = useRef<THREE.Group>(null);
     useFrame(() => {
@@ -171,7 +221,9 @@ const CentralDroplet = () => {
         <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5} floatingRange={[0, 0.5]}>
           {/* esfera más grande que la original (escala 1.8) */}
           <group scale={1.8} position={[0, -0.35, 0]}>
+            <Halo />
             <InnerGalaxy />
+            <Highlight />
             <CosmosDust />
             <CosmosCore />
             {/* cáscara de cristal: reflejos del cosmos dorado y brillo en el borde */}
@@ -182,9 +234,11 @@ const CentralDroplet = () => {
                     roughness={0.02}
                     clearcoat={1}
                     clearcoatRoughness={0}
-                    envMapIntensity={2.2}
+                    envMapIntensity={3.2}
+                    emissive="#E8C27A"
+                    emissiveIntensity={0.35}
                     transparent
-                    opacity={0.32}
+                    opacity={0.24}
                     depthWrite={false}
                 />
             </Sphere>

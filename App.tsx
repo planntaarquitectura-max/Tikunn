@@ -10,7 +10,9 @@ import { PatternGlyph } from './components/PatternSymbol';
 import { HeroScene } from './components/QuantumScene';
 import { GoldDust } from './components/GoldDust';
 
-const CALENDLY = 'https://calendly.com/tikunn/sesion';
+// Mientras se repara Calendly, las citas se piden por correo.
+const CALENDLY = 'mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20quiero%20agendar%20una%20sesi%C3%B3n.';
+const AGENDA_ENTREVISTA = 'mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20vi%20la%20entrevista%20en%20Campestre%20Media%20y%20quiero%20agendar%20una%20sesi%C3%B3n.';
 const VIDEO_ID = 'QVUwzA0kjv8';
 
 const NAV = [
@@ -99,7 +101,7 @@ const Nav: React.FC = () => {
             {NAV.map((n) => (
               <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} className="hover:text-tk-gold transition-colors">{n.label}</a>
             ))}
-            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" className="ml-2 px-5 py-2.5 rounded-full border border-tk-gold text-tk-ink hover:bg-tk-gold hover:text-white transition-colors">
+            <a href={CALENDLY} className="ml-2 px-5 py-2.5 rounded-full border border-tk-gold text-tk-ink hover:bg-tk-gold hover:text-white transition-colors">
               Agenda
             </a>
           </div>
@@ -113,7 +115,7 @@ const Nav: React.FC = () => {
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} className="hover:text-tk-gold transition-colors">{n.label}</a>
           ))}
-          <a href={CALENDLY} target="_blank" rel="noopener noreferrer" className="mt-4 text-sm font-sans font-semibold tracking-[0.2em] uppercase text-tk-gold">Agenda tu sesión</a>
+          <a href={CALENDLY} className="mt-4 text-sm font-sans font-semibold tracking-[0.2em] uppercase text-tk-gold">Agenda tu sesión</a>
         </div>
       )}
     </>
@@ -142,7 +144,7 @@ const Hero: React.FC = () => (
           Sesiones, programas y talleres para reconocer lo que se repite en tu vida y corregirlo desde la raíz.
         </p>
         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-4">
-          <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
+          <GoldButton href={CALENDLY}>Agenda tu sesión</GoldButton>
           <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
         </div>
       </motion.div>
@@ -270,7 +272,7 @@ const Experiencias: React.FC = () => {
             <Reveal>
               <Eyebrow>Experiencias</Eyebrow>
               <h2 className="font-serif text-4xl md:text-5xl leading-[1.1] text-tk-ink mb-8">Formas de trabajar <span className="italic text-tk-gold">juntos</span></h2>
-              <GoldButton href={CALENDLY} external>Reserva una sesión</GoldButton>
+              <GoldButton href={CALENDLY}>Reserva una sesión</GoldButton>
             </Reveal>
           </div>
         </div>
@@ -389,7 +391,7 @@ const Medios: React.FC = () => {
         <div className="mt-12 flex flex-col md:flex-row items-center justify-between gap-6">
           <p className="font-serif italic text-2xl text-tk-ink">¿Te resonó la entrevista? Da el siguiente paso.</p>
           <div className="flex items-center gap-6">
-            <GoldButton href={`${CALENDLY}?utm_source=web&utm_medium=entrevista&utm_campaign=en-medios`} external>Agenda tu sesión</GoldButton>
+            <GoldButton href={AGENDA_ENTREVISTA}>Agenda tu sesión</GoldButton>
             <GhostLink href={`https://youtu.be/${VIDEO_ID}`} external>Ver en YouTube</GhostLink>
           </div>
         </div>
@@ -514,7 +516,7 @@ const Cierre: React.FC = () => (
           Reserva una sesión 1:1, en línea o presencial, para un proceso profundo de transformación personal.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-          <GoldButton href={CALENDLY} external><Calendar size={16} /> Reservar ahora</GoldButton>
+          <GoldButton href={CALENDLY}><Calendar size={16} /> Reservar ahora</GoldButton>
           <GhostLink href="mailto:info@tikunn.com">Escríbenos</GhostLink>
         </div>
       </Reveal>
