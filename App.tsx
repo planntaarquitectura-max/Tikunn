@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
 import { PatternGlyph } from './components/PatternSymbol';
-
-const GoldSphereScene = lazy(() => import('./components/GoldSphereScene'));
+import { ResonanceHero } from './components/ResonanceHero';
 
 const CALENDLY = 'https://calendly.com/tikunn/sesion';
 const VIDEO_ID = 'QVUwzA0kjv8';
@@ -128,14 +127,12 @@ const Hero: React.FC = () => {
 
   return (
     <header ref={ref} className="relative lg:min-h-[100svh] flex flex-col lg:flex-row lg:items-center overflow-hidden pt-20 lg:pt-28 pb-16 lg:pb-20">
-      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative h-[46svh] min-h-[320px] lg:h-auto lg:absolute lg:inset-0">
-        <Suspense fallback={null}>
-          <GoldSphereScene />
-        </Suspense>
+      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative -mx-6 sm:mx-0 lg:absolute lg:inset-y-0 lg:-right-[4%] lg:w-[60%] lg:flex lg:items-center">
+        <ResonanceHero className="w-full max-w-[640px] mx-auto lg:max-w-none" />
       </motion.div>
       {/* velo para legibilidad del texto */}
-      <div className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-tk-cream lg:via-tk-cream/60 lg:to-transparent" />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none -mt-6 lg:mt-0">
+      <div className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-tk-cream lg:via-tk-cream/30 lg:via-30% lg:to-transparent lg:to-55%" />
+      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none -mt-10 lg:mt-0">
         <motion.div className="max-w-2xl pointer-events-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
           <Eyebrow>Tikún · corrección</Eyebrow>
           <h1 className="font-serif text-[2.7rem] leading-[1.04] md:text-6xl xl:text-[4.6rem] text-tk-ink mb-8">
