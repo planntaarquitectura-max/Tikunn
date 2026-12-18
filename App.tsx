@@ -8,6 +8,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
 import { PatternGlyph } from './components/PatternSymbol';
 import { HeroScene } from './components/QuantumScene';
+import { GoldDust } from './components/GoldDust';
 
 const CALENDLY = 'https://calendly.com/tikunn/sesion';
 const VIDEO_ID = 'QVUwzA0kjv8';
@@ -125,6 +126,7 @@ const Hero: React.FC = () => (
     <HeroScene />
     {/* viñeta: centro transparente, bordes opacos */}
     <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(249,248,244,0.0)_0%,rgba(249,248,244,0.3)_40%,rgba(249,248,244,1)_100%)]" />
+    <GoldDust />
     <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
         <Eyebrow center>Tikún · corrección</Eyebrow>

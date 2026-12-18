@@ -5,10 +5,36 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 
-import React, { useRef, Suspense } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { useRef, Suspense, useEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, MeshDistortMaterial, Sphere, Torus, Environment, Html, Billboard, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
+
+/* ---------- Magia con el mouse ----------
+   Se escucha el puntero en toda la ventana (el texto de la portada queda encima del canvas). */
+const pointer = { x: 0, y: 0, inside: false, pulses: [] as number[] };
+
+const usePointerTracking = (el: React.RefObject<HTMLDivElement>) => {
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const r = el.current?.getBoundingClientRect();
+      if (!r) return;
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      pointer.inside = e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    const down = (e: PointerEvent) => {
+      move(e);
+      if (pointer.inside) pointer.pulses.push(performance.now());
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', down);
+    };
+  }, [el]);
+};
 
 // Simplified Loader
 function Loader() {
@@ -50,22 +76,45 @@ const InnerGalaxy = () => {
     const tex = useTexture('/galaxia-centro.webp');
     tex.colorSpace = THREE.SRGBColorSpace;
     const ref = useRef<THREE.Mesh>(null);
-    useFrame((state) => {
-        // giro muy lento, como una galaxia viva
-        if (ref.current) ref.current.rotation.z = -state.clock.getElapsedTime() * 0.05;
+    const mat = useRef<THREE.MeshBasicMaterial>(null);
+    const spin = useRef(0);
+    useFrame((_, dt) => {
+        // giro lento; se acelera y brilla cuando el cursor se acerca a la esfera
+        const near = Math.max(0, 1 - Math.hypot(pointer.x, pointer.y - 0.27) / 0.55);
+        spin.current += dt * (0.05 + near * 0.35);
+        if (ref.current) {
+            ref.current.rotation.z = -spin.current;
+            const s = 1 + near * 0.06;
+            ref.current.scale.setScalar(THREE.MathUtils.lerp(ref.current.scale.x, s, 0.08));
+        }
+        if (mat.current) {
+            const c = 1 + near * 0.6;
+            mat.current.color.lerp(new THREE.Color(c, c, c), 0.08);
+        }
     });
     return (
         <Billboard position={[0, 0.5, 0]}>
             <mesh ref={ref} position={[0, 0, 0.505]} renderOrder={2}>
                 <circleGeometry args={[0.37, 96]} />
-                <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+                <meshBasicMaterial ref={mat} map={tex} transparent depthWrite={false} toneMapped={false} />
             </mesh>
         </Billboard>
     );
 };
 
 const CentralDroplet = () => {
+    const tilt = useRef<THREE.Group>(null);
+    useFrame(() => {
+        // la esfera se inclina y se desplaza levemente hacia el cursor
+        const g = tilt.current;
+        if (!g) return;
+        g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, pointer.x * 0.35, 0.04);
+        g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, -pointer.y * 0.2, 0.04);
+        g.position.x = THREE.MathUtils.lerp(g.position.x, pointer.x * 0.25, 0.03);
+        g.position.y = THREE.MathUtils.lerp(g.position.y, pointer.y * 0.12, 0.03);
+    });
     return (
+      <group ref={tilt}>
         <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5} floatingRange={[0, 0.5]}>
           {/* esfera más grande que la original (escala 1.8) */}
           <group scale={1.8} position={[0, -0.35, 0]}>
@@ -83,12 +132,58 @@ const CentralDroplet = () => {
             </Sphere>
           </group>
         </Float>
+      </group>
     )
 }
 
+/* Onda de resonancia: nace bajo la esfera al hacer clic o tocar, o al acercar el cursor a la esfera. */
+const PulseRings = () => {
+    const rings = useRef<THREE.Mesh[]>([]);
+    const starts = useRef<number[]>([-1e9, -1e9, -1e9, -1e9]);
+    const wasNear = useRef(false);
+    const lastAuto = useRef(0);
+    useFrame(() => {
+        const now = performance.now();
+        const near = Math.hypot(pointer.x, pointer.y - 0.27) < 0.3;
+        if (near && !wasNear.current && now - lastAuto.current > 1500) {
+            pointer.pulses.push(now);
+            lastAuto.current = now;
+        }
+        wasNear.current = near;
+        while (pointer.pulses.length) {
+            const t = pointer.pulses.shift()!;
+            const i = starts.current.indexOf(Math.min(...starts.current));
+            starts.current[i] = t;
+        }
+        rings.current.forEach((m, i) => {
+            if (!m) return;
+            const p = (now - starts.current[i]) / 3200; // 3.2 s
+            const on = p >= 0 && p <= 1;
+            m.visible = on;
+            if (!on) return;
+            const e = 1 - Math.pow(1 - p, 3);
+            const r = 0.6 + e * 6.5;
+            m.scale.set(r, r, r);
+            (m.material as THREE.MeshStandardMaterial).opacity = (1 - p) * 0.9;
+        });
+    });
+    return (
+        <group position={[0, -1, 0]} rotation={[0.4, 0, 0]}>
+            {[0, 1, 2, 3].map((i) => (
+                <mesh key={i} ref={(m) => (rings.current[i] = m!)} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+                    <torusGeometry args={[1, 0.012, 16, 160]} />
+                    <meshStandardMaterial color="#C5A059" metalness={1} roughness={0.15} emissive="#C5A059" emissiveIntensity={0.6} transparent opacity={0} />
+                </mesh>
+            ))}
+        </group>
+    );
+};
+
 export const HeroScene: React.FC = () => {
+  const wrap = useRef<HTMLDivElement>(null);
+  usePointerTracking(wrap);
   return (
-    <div className="absolute inset-0 z-0">
+    <div ref={wrap} className="absolute inset-0 z-0">
       <Canvas camera={{ position: [0, 2, 8], fov: 35 }}>
         <Suspense fallback={null}>
             <ambientLight intensity={1.5} />
@@ -97,6 +192,7 @@ export const HeroScene: React.FC = () => {
             <pointLight position={[0, -5, 0]} intensity={1} color="#C5A059" />
 
             <CentralDroplet />
+            <PulseRings />
             
             <group position={[0, -1, 0]} rotation={[0.4, 0, 0]}>
                 <RippleRing radius={1.5} delay={0} opacity={0.6} />
