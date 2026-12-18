@@ -208,6 +208,7 @@ const App: React.FC = () => {
             <a href="#introduction" onClick={scrollToSection('introduction')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Introducción</a>
             <a href="#science" onClick={scrollToSection('science')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Experiencias</a>
             <a href="#impact" onClick={scrollToSection('impact')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Biografía</a>
+            <a href="#medios" onClick={scrollToSection('medios')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">En medios</a>
             <a href="#testimonials" onClick={scrollToSection('testimonials')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Testimonios</a>
             <a href="#agenda" onClick={scrollToSection('agenda')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Agenda</a>
           </div>
@@ -224,6 +225,7 @@ const App: React.FC = () => {
             <a href="#introduction" onClick={scrollToSection('introduction')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Introducción</a>
             <a href="#science" onClick={scrollToSection('science')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Experiencias</a>
             <a href="#impact" onClick={scrollToSection('impact')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Biografía</a>
+            <a href="#medios" onClick={scrollToSection('medios')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">En medios</a>
             <a href="#testimonials" onClick={scrollToSection('testimonials')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Testimonios</a>
             <a href="#agenda" onClick={scrollToSection('agenda')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Agenda</a>
         </div>
@@ -342,6 +344,57 @@ const App: React.FC = () => {
                     </div>
                 </div>
              </div>
+        </section>
+
+        {/* En medios */}
+        <section id="medios" className="py-24 bg-[#F9F8F4] border-t border-stone-200">
+            <div className="container mx-auto px-6">
+                <div className="max-w-4xl mx-auto">
+                    <div className="text-center mb-12">
+                        <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">EN MEDIOS</div>
+                        <h2 className="font-serif text-4xl md:text-5xl mb-4 text-stone-900">Sandy Alvo <span className="italic font-normal text-stone-600">en entrevista</span></h2>
+                        <div className="w-16 h-1 bg-nobel-gold mx-auto mb-6"></div>
+                        <p className="text-lg text-stone-600 leading-relaxed max-w-2xl mx-auto">
+                            Una conversación sobre los patrones que heredamos, cómo se corrigen y lo que cambia en tu vida cuando decides transformarlos desde adentro.
+                        </p>
+                    </div>
+
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-md border border-stone-200 bg-black">
+                        <iframe
+                            className="absolute inset-0 w-full h-full"
+                            src="https://www.youtube-nocookie.com/embed/QVUwzA0kjv8?rel=0"
+                            title="Entrevista a Sandy Alvo"
+                            loading="lazy"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            allowFullScreen
+                        />
+                    </div>
+
+                    <div className="mt-12 text-center">
+                        <p className="font-serif italic text-xl md:text-2xl text-stone-800 mb-8">¿Te resonó la entrevista? Da el siguiente paso.</p>
+                        <a
+                            href="https://calendly.com/tikunn/sesion?utm_source=web&utm_medium=entrevista&utm_campaign=en-medios"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-br from-[#E6C985] to-[#C5A059] text-white text-sm font-bold tracking-widest uppercase rounded-full shadow-lg shadow-[#C5A059]/30 hover:brightness-110 transition-all"
+                        >
+                            <Calendar size={18} className="stroke-[1.5]" />
+                            Agenda tu sesión
+                        </a>
+                        <div className="mt-4">
+                            <a
+                                href="https://youtu.be/QVUwzA0kjv8"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm font-medium tracking-wide text-stone-500 border-b border-stone-300 pb-1 hover:text-nobel-gold hover:border-nobel-gold transition-colors"
+                            >
+                                Ver en YouTube
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         {/* Testimonials */}
