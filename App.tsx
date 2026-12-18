@@ -374,7 +374,7 @@ const App: React.FC = () => {
                     <div className="mt-12 text-center">
                         <p className="font-serif italic text-xl md:text-2xl text-stone-800 mb-8">¿Te resonó la entrevista? Da el siguiente paso.</p>
                         <a
-                            href="https://calendly.com/tikunn/sesion?utm_source=web&utm_medium=entrevista&utm_campaign=en-medios"
+                            href="mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20vi%20la%20entrevista%20en%20Campestre%20Media%20y%20quiero%20agendar%20una%20sesi%C3%B3n."
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-br from-[#E6C985] to-[#C5A059] text-white text-sm font-bold tracking-widest uppercase rounded-full shadow-lg shadow-[#C5A059]/30 hover:brightness-110 transition-all"
@@ -423,7 +423,7 @@ const App: React.FC = () => {
                             <h3 className="font-serif text-2xl mb-2 text-stone-900 group-hover:text-nobel-gold transition-colors">Sesiones 1:1</h3>
                             <p className="text-stone-500 mb-6">Reserva tu espacio para un proceso profundo de transformación personal.</p>
                             <a 
-                                href="https://calendly.com/tikunn/sesion?back=1&month=2025-11" 
+                                href="mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20quiero%20agendar%20una%20sesi%C3%B3n%201%3A1." 
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-sm font-bold tracking-widest uppercase border-b border-stone-300 pb-1 hover:border-nobel-gold hover:text-nobel-gold transition-colors inline-block"
