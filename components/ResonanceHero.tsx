@@ -1,6 +1,7 @@
 /**
- * Portada: esfera de oro pulido que refleja el cosmos, sobre anillos de resonancia.
- * Video en loop (ida y vuelta para que no se note el corte), sin sonido.
+ * Portada: esfera de cristal que desciende sobre oro líquido y genera ondas.
+ * Video 3 veces más lento (cuadros interpolados) y con fundido en el corte del loop. Sin sonido.
+ * Se presenta en un marco de arco, como una ventana.
  * Si la persona pidió reducir movimiento, se muestra solo la imagen fija.
  */
 import React from 'react';
@@ -17,7 +18,6 @@ export const ResonanceHero: React.FC<{ className?: string }> = ({ className }) =
   const tx = useTransform(sx, (v) => v * 12);
   const ty = useTransform(sy, (v) => v * 8);
 
-  const mask = 'radial-gradient(ellipse 50% 52% at 48% 46%, #000 62%, transparent 100%)';
 
   return (
     <div
@@ -29,11 +29,10 @@ export const ResonanceHero: React.FC<{ className?: string }> = ({ className }) =
         my.set((e.clientY - r.top) / r.height - 0.5);
       }}
       onMouseLeave={() => { mx.set(0); my.set(0); }}
-      style={{ WebkitMaskImage: mask, maskImage: mask }}
     >
       <motion.div
-        className="relative w-full"
-        style={{ aspectRatio: '672 / 592', x: tx, y: ty }}
+        className="relative w-full overflow-hidden rounded-t-full ring-1 ring-tk-gold/40 shadow-[0_40px_90px_-40px_rgba(139,110,48,0.55)]"
+        style={{ aspectRatio: '474 / 592', x: tx, y: ty }}
         initial={{ opacity: 0, scale: 1.04 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}

@@ -127,12 +127,12 @@ const Hero: React.FC = () => {
 
   return (
     <header ref={ref} className="relative lg:min-h-[100svh] flex flex-col lg:flex-row lg:items-center overflow-hidden pt-20 lg:pt-28 pb-16 lg:pb-20">
-      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative -mx-6 sm:mx-0 lg:absolute lg:inset-y-0 lg:right-[2%] lg:w-[46%] lg:flex lg:items-center">
-        <ResonanceHero className="w-[82%] max-w-[460px] mx-auto lg:w-full lg:max-w-[640px]" />
+      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative pt-4 lg:pt-0 lg:absolute lg:inset-y-0 lg:right-[6%] lg:w-[34%] lg:flex lg:items-center">
+        <ResonanceHero className="w-[64%] max-w-[300px] mx-auto lg:w-full lg:max-w-[430px] lg:mt-10" />
       </motion.div>
       {/* velo para legibilidad del texto */}
       <div className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-tk-cream lg:via-tk-cream/30 lg:via-30% lg:to-transparent lg:to-55%" />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none -mt-10 lg:mt-0">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none mt-10 lg:mt-0">
         <motion.div className="max-w-2xl pointer-events-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
           <Eyebrow>Tikún · corrección</Eyebrow>
           <h1 className="font-serif text-[2.7rem] leading-[1.04] md:text-6xl xl:text-[4.6rem] text-tk-ink mb-8">
