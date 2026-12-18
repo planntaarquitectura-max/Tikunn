@@ -2,8 +2,46 @@
  * Portada: esfera de cristal dorado con un universo dentro, sobre anillos de resonancia.
  * La imagen es fija (ligera); encima van animaciones sutiles: brillo, destellos y ondas.
  */
-import React from 'react';
-import { motion, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useMotionValue, useSpring, useTransform, useAnimationFrame } from 'framer-motion';
+
+/* Geometría de los anillos de la imagen (ajustada sobre el dibujo, coordenadas 2000 x 1753).
+   Cada anillo más grande baja y se abre un poco por la perspectiva, y todos están girados 3.5°. */
+const ring = (rx: number) => {
+  const D = rx - 475;
+  return { rx, ry: 172 + D * 0.36, cx: 757 + D * 0.1, cy: 1376 + D * 0.12 };
+};
+const TILT = 3.5;
+const RINGS = [475, 657, 910];
+
+/** Onda que nace en el anillo interior y se expande siguiendo la perspectiva. */
+const Ripple: React.FC<{ offset: number; period: number }> = ({ offset, period }) => {
+  const ref = useRef<SVGGElement>(null);
+  useAnimationFrame((t) => {
+    const el = ref.current;
+    if (!el) return;
+    const p = (((t / 1000 + offset) % period) + period) % period / period; // 0..1
+    const e = 1 - Math.pow(1 - p, 2.2); // desacelera al abrirse
+    const g = ring(475 + e * 900);
+    const w = 9 - 6 * e;
+    el.querySelectorAll('ellipse').forEach((c, i) => {
+      c.setAttribute('cx', String(g.cx));
+      c.setAttribute('cy', String(g.cy));
+      c.setAttribute('rx', String(g.rx));
+      c.setAttribute('ry', String(g.ry));
+      c.setAttribute('stroke-width', String(i === 0 ? w * 4 : w));
+    });
+    el.setAttribute('transform', `rotate(${TILT} ${g.cx} ${g.cy})`);
+    el.setAttribute('opacity', String(Math.pow(Math.sin(Math.PI * Math.min(p * 1.15, 1)), 1.4) * 0.85));
+  });
+  return (
+    <g ref={ref as any} opacity={0}>
+      <ellipse data-r fill="none" stroke="#F2C65E" filter="url(#tk-glow)" />
+      <ellipse data-r fill="none" stroke="url(#tk-ripple)" />
+    </g>
+  );
+};
+
 
 // Coordenadas en % de la imagen (2000 x 1753)
 const STARS = [
@@ -74,21 +112,47 @@ export const ResonanceHero: React.FC<{ className?: string }> = ({ className }) =
               animate={{ opacity: [0.2, 0.75, 0.2] }}
               transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             />
-            {/* ondas de resonancia sobre los anillos */}
+            {/* ondas y reflejos que recorren los anillos */}
             <svg viewBox="0 0 2000 1753" className="absolute inset-0 w-full h-full pointer-events-none">
-              {[0, 1, 2].map((k) => (
-                <motion.ellipse
-                  key={k}
-                  cx={760}
-                  cy={1370}
-                  fill="none"
-                  stroke="#E8C36A"
-                  strokeWidth={5}
-                  initial={{ rx: 300, ry: 100, opacity: 0 }}
-                  animate={{ rx: [300, 1300], ry: [100, 440], opacity: [0, 0.8, 0] }}
-                  transition={{ duration: 7, repeat: Infinity, delay: k * 2.33, ease: 'easeOut' }}
-                />
-              ))}
+              <defs>
+                <linearGradient id="tk-ripple" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#9C7024" />
+                  <stop offset="50%" stopColor="#E3B85C" />
+                  <stop offset="100%" stopColor="#9C7024" />
+                </linearGradient>
+                <filter id="tk-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="8" />
+                </filter>
+                {/* la esfera tapa las ondas que pasan detrás */}
+                <mask id="tk-behind">
+                  <rect width="2000" height="1753" fill="white" />
+                  <ellipse cx="792" cy="641" rx="522" ry="496" fill="black" />
+                </mask>
+              </defs>
+              <g mask="url(#tk-behind)">
+              {[0, 2.6, 5.2].map((o) => <Ripple key={o} offset={o} period={7.8} />)}
+              {RINGS.map((rx, i) => {
+                const g = ring(rx);
+                return (
+                  <g key={rx} transform={`rotate(${TILT} ${g.cx} ${g.cy})`}>
+                    <motion.ellipse
+                      cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry}
+                      fill="none" stroke="#F5C860" strokeWidth={30} strokeLinecap="round" opacity={0.9}
+                      pathLength={1} strokeDasharray="0.09 0.91" filter="url(#tk-glow)"
+                      animate={{ strokeDashoffset: i % 2 ? [0, 1] : [1, 0] }}
+                      transition={{ duration: 9 + i * 3, repeat: Infinity, ease: 'linear' }}
+                    />
+                    <motion.ellipse
+                      cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry}
+                      fill="none" stroke="#FFFDF4" strokeWidth={7} strokeLinecap="round"
+                      pathLength={1} strokeDasharray="0.05 0.95"
+                      animate={{ strokeDashoffset: i % 2 ? [0.02, 1.02] : [1.02, 0.02] }}
+                      transition={{ duration: 9 + i * 3, repeat: Infinity, ease: 'linear' }}
+                    />
+                  </g>
+                );
+              })}
+              </g>
             </svg>
             {STARS.map((s, i) => <Sparkle key={i} {...s} />)}
           </>
