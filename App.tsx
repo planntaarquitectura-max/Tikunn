@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
 import { PatternGlyph } from './components/PatternSymbol';
-import { ResonanceHero } from './components/ResonanceHero';
+import { HeroScene } from './components/QuantumScene';
 
 const CALENDLY = 'https://calendly.com/tikunn/sesion';
 const VIDEO_ID = 'QVUwzA0kjv8';
@@ -119,39 +119,34 @@ const Nav: React.FC = () => {
   );
 };
 
-const Hero: React.FC = () => {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 160]);
-  const sceneOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
-
-  return (
-    <header ref={ref} className="relative lg:min-h-[100svh] flex flex-col lg:flex-row lg:items-center overflow-hidden pt-20 lg:pt-28 pb-16 lg:pb-20">
-      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative pt-4 lg:pt-0 lg:absolute lg:inset-y-0 lg:right-[6%] lg:w-[34%] lg:flex lg:items-center">
-        <ResonanceHero className="w-[64%] max-w-[300px] mx-auto lg:w-full lg:max-w-[430px] lg:mt-10" />
+/* Portada original: esfera dorada 3D sobre ondas (components/QuantumScene.tsx), ahora con una galaxia en su centro. */
+const Hero: React.FC = () => (
+  <header className="relative h-screen min-h-[640px] flex items-center justify-center overflow-hidden">
+    <HeroScene />
+    {/* viñeta: centro transparente, bordes opacos */}
+    <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(249,248,244,0.0)_0%,rgba(249,248,244,0.3)_40%,rgba(249,248,244,1)_100%)]" />
+    <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
+        <Eyebrow center>Tikún · corrección</Eyebrow>
+        <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-medium leading-tight md:leading-[0.95] mb-8 text-tk-ink drop-shadow-sm">
+          Transforma tus <br />patrones internos
+          <span className="block italic font-normal text-stone-600 text-3xl md:text-5xl mt-4">expande tu realidad</span>
+        </h1>
+        <p className="max-w-2xl mx-auto text-lg md:text-xl text-stone-700 font-light leading-relaxed mb-10">
+          Sesiones, programas y talleres para reconocer lo que se repite en tu vida y corregirlo desde la raíz.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
+          <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
+        </div>
       </motion.div>
-      {/* velo para legibilidad del texto */}
-      <div className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-tk-cream lg:via-tk-cream/30 lg:via-30% lg:to-transparent lg:to-55%" />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none mt-10 lg:mt-0">
-        <motion.div className="max-w-2xl pointer-events-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
-          <Eyebrow>Tikún · corrección</Eyebrow>
-          <h1 className="font-serif text-[2.7rem] leading-[1.04] md:text-6xl xl:text-[4.6rem] text-tk-ink mb-8">
-            Transforma tus <br className="hidden md:block" />patrones internos.
-            <span className="block italic font-normal text-tk-gold mt-3">Expande tu realidad.</span>
-          </h1>
-          <p className="max-w-lg text-lg md:text-xl text-stone-600 font-light leading-relaxed mb-10">
-            Sesiones, programas y talleres para reconocer lo que se repite en tu vida, corregirlo desde la raíz y abrir nuevas posibilidades.
-          </p>
-          <div className="flex flex-wrap items-center gap-6">
-            <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
-            <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
-          </div>
-          <p className="mt-12 text-[11px] tracking-[0.25em] uppercase text-stone-400">Transforming Inner Patterns for Extraordinary Lives</p>
-        </motion.div>
-      </div>
-    </header>
-  );
-};
+    </div>
+    <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-[11px] tracking-[0.25em] uppercase text-stone-500 hover:text-tk-ink transition-colors">
+      Descubre
+      <span className="p-2 border border-stone-300 rounded-full bg-white/50"><ArrowDown size={16} /></span>
+    </a>
+  </header>
+);
 
 const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Niño interior', 'Reparenting', 'Coherencia energética', 'Mirada sistémica', 'Psicoterapia'];
 
