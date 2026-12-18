@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
-import { AnimatedSymbol, PatternGlyph } from './components/PatternSymbol';
+import { ResonanceSphere, PatternGlyph } from './components/PatternSymbol';
 
 const CALENDLY = 'https://calendly.com/tikunn/sesion';
 const VIDEO_ID = 'QVUwzA0kjv8';
@@ -122,8 +122,7 @@ const Hero: React.FC = () => {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const symbolY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const symbolRotate = useTransform(scrollYProgress, [0, 1], [0, 30]);
-
+  
   return (
     <header ref={ref} className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-20">
       {/* trama de fondo */}
@@ -146,8 +145,8 @@ const Hero: React.FC = () => {
             <p className="mt-14 text-[11px] tracking-[0.25em] uppercase text-stone-400">Transforming Inner Patterns for Extraordinary Lives</p>
           </motion.div>
         </div>
-        <motion.div style={{ y: symbolY, rotate: symbolRotate }} className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
-          <AnimatedSymbol className="w-[78vw] max-w-[260px] md:max-w-[420px] lg:max-w-[500px] h-auto" />
+        <motion.div style={{ y: symbolY }} className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+          <ResonanceSphere className="w-[86vw] max-w-[340px] md:max-w-[480px] lg:max-w-[560px] h-auto" />
         </motion.div>
       </div>
       <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-stone-400 hover:text-tk-gold transition-colors" aria-label="Bajar">
@@ -308,8 +307,8 @@ const Sandy: React.FC = () => {
   return (
     <section id="sandy" className="relative bg-black text-stone-300 overflow-hidden">
       <div className="grid lg:grid-cols-2">
-        <div className="relative min-h-[70vh] lg:min-h-full">
-          <img src="/sandy-alvo.jpg" alt="Sandy Alvo" className="absolute inset-0 w-full h-full object-cover object-top" />
+        <div className="relative aspect-[2/3] max-h-[85vh] lg:max-h-none lg:aspect-auto lg:min-h-[720px] w-full">
+          <img src="/sandy-alvo.jpg" alt="Sandy Alvo" className="absolute inset-0 w-full h-full object-contain object-center" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-black" />
         </div>
         <div className="px-6 md:px-12 lg:px-16 py-20 md:py-28 max-w-2xl">

@@ -120,3 +120,74 @@ export const PatternGlyph: React.FC<{ chaos: number; className?: string }> = ({ 
     })}
   </svg>
 );
+
+/** Esfera dorada flotando sobre ondas de resonancia (portada). */
+export const ResonanceSphere: React.FC<{ className?: string }> = ({ className }) => {
+  const reduce = useReducedMotion();
+  const CX = 250;
+  const PLANE = 340;
+  const STATIC = [70, 110, 150, 190, 230];
+  return (
+    <svg viewBox="0 0 500 500" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id="tk-sphere" cx="38%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#FBF3DC" />
+          <stop offset="22%" stopColor="#E6C985" />
+          <stop offset="60%" stopColor="#C5A059" />
+          <stop offset="100%" stopColor="#7A5C24" />
+        </radialGradient>
+        <radialGradient id="tk-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#C5A059" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#C5A059" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="tk-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#8B6E30" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#8B6E30" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="tk-rim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.7" />
+          <stop offset="40%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* ondas fijas */}
+      {STATIC.map((rx, k) => (
+        <ellipse key={rx} cx={CX} cy={PLANE} rx={rx} ry={rx * 0.3} fill="none" stroke="#A8A29E" strokeWidth={1} opacity={0.55 - k * 0.09} />
+      ))}
+
+      {/* ondas que se expanden */}
+      {!reduce &&
+        [0, 1, 2, 3].map((k) => (
+          <motion.ellipse
+            key={k}
+            cx={CX}
+            cy={PLANE}
+            fill="none"
+            stroke="#C5A059"
+            strokeWidth={1.4}
+            initial={{ rx: 40, ry: 12, opacity: 0 }}
+            animate={{ rx: [40, 250], ry: [12, 75], opacity: [0, 0.9, 0] }}
+            transition={{ duration: 8, repeat: Infinity, delay: k * 2, ease: 'easeOut' }}
+          />
+        ))}
+
+      {/* sombra en el plano */}
+      <motion.ellipse
+        cx={CX}
+        cy={PLANE}
+        rx={70}
+        ry={18}
+        fill="url(#tk-shadow)"
+        animate={reduce ? undefined : { rx: [70, 56, 70], opacity: [1, 0.6, 1] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+
+      {/* esfera */}
+      <motion.g animate={reduce ? undefined : { y: [0, -18, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+        <circle cx={CX} cy={215} r={130} fill="url(#tk-glow)" />
+        <circle cx={CX} cy={215} r={72} fill="url(#tk-sphere)" />
+        <ellipse cx={CX - 20} cy={188} rx={34} ry={20} fill="url(#tk-rim)" transform={`rotate(-30 ${CX - 20} 188)`} />
+      </motion.g>
+    </svg>
+  );
+};
