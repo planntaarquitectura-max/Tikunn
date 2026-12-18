@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
-import { ResonanceSphere, PatternGlyph } from './components/PatternSymbol';
+import { PatternGlyph } from './components/PatternSymbol';
+
+const GoldSphereScene = lazy(() => import('./components/GoldSphereScene'));
 
 const CALENDLY = 'https://calendly.com/tikunn/sesion';
 const VIDEO_ID = 'QVUwzA0kjv8';
@@ -121,37 +123,35 @@ const Nav: React.FC = () => {
 const Hero: React.FC = () => {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const symbolY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  
+  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 160]);
+  const sceneOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+
   return (
-    <header ref={ref} className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-20">
-      {/* trama de fondo */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.35] bg-[radial-gradient(circle_at_70%_45%,rgba(197,160,89,0.18),transparent_55%)]" />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full grid lg:grid-cols-12 gap-12 items-center relative">
-        <div className="lg:col-span-7 order-2 lg:order-1">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
-            <Eyebrow>Tikún · corrección</Eyebrow>
-            <h1 className="font-serif text-[2.7rem] leading-[1.04] md:text-6xl xl:text-[4.6rem] text-tk-ink mb-8">
-              Transforma tus <br className="hidden md:block" />patrones internos.
-              <span className="block italic font-normal text-tk-gold mt-3">Expande tu realidad.</span>
-            </h1>
-            <p className="max-w-lg text-lg md:text-xl text-stone-600 font-light leading-relaxed mb-10">
-              Sesiones, programas y talleres para reconocer lo que se repite en tu vida, corregirlo desde la raíz y abrir nuevas posibilidades.
-            </p>
-            <div className="flex flex-wrap items-center gap-6">
-              <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
-              <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
-            </div>
-            <p className="mt-14 text-[11px] tracking-[0.25em] uppercase text-stone-400">Transforming Inner Patterns for Extraordinary Lives</p>
-          </motion.div>
-        </div>
-        <motion.div style={{ y: symbolY }} className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
-          <ResonanceSphere className="w-[86vw] max-w-[340px] md:max-w-[480px] lg:max-w-[560px] h-auto" />
+    <header ref={ref} className="relative lg:min-h-[100svh] flex flex-col lg:flex-row lg:items-center overflow-hidden pt-20 lg:pt-28 pb-16 lg:pb-20">
+      <motion.div style={{ y: sceneY, opacity: sceneOpacity }} className="relative h-[46svh] min-h-[320px] lg:h-auto lg:absolute lg:inset-0">
+        <Suspense fallback={null}>
+          <GoldSphereScene />
+        </Suspense>
+      </motion.div>
+      {/* velo para legibilidad del texto */}
+      <div className="absolute inset-0 pointer-events-none hidden lg:block lg:bg-gradient-to-r lg:from-tk-cream lg:via-tk-cream/60 lg:to-transparent" />
+      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full relative pointer-events-none -mt-6 lg:mt-0">
+        <motion.div className="max-w-2xl pointer-events-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
+          <Eyebrow>Tikún · corrección</Eyebrow>
+          <h1 className="font-serif text-[2.7rem] leading-[1.04] md:text-6xl xl:text-[4.6rem] text-tk-ink mb-8">
+            Transforma tus <br className="hidden md:block" />patrones internos.
+            <span className="block italic font-normal text-tk-gold mt-3">Expande tu realidad.</span>
+          </h1>
+          <p className="max-w-lg text-lg md:text-xl text-stone-600 font-light leading-relaxed mb-10">
+            Sesiones, programas y talleres para reconocer lo que se repite en tu vida, corregirlo desde la raíz y abrir nuevas posibilidades.
+          </p>
+          <div className="flex flex-wrap items-center gap-6">
+            <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
+            <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
+          </div>
+          <p className="mt-12 text-[11px] tracking-[0.25em] uppercase text-stone-400">Transforming Inner Patterns for Extraordinary Lives</p>
         </motion.div>
       </div>
-      <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-stone-400 hover:text-tk-gold transition-colors" aria-label="Bajar">
-        <ArrowDown size={20} className="animate-bounce" />
-      </a>
     </header>
   );
 };
