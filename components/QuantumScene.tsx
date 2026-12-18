@@ -12,7 +12,9 @@ import * as THREE from 'three';
 
 /* ---------- Magia con el mouse ----------
    Se escucha el puntero en toda la ventana (el texto de la portada queda encima del canvas). */
-const pointer = { x: 0, y: 0, inside: false, pulses: [] as number[] };
+const pointer = { x: 0, y: 0, inside: false, pulses: [] as number[], cx: 0, cy: 0.27 };
+// cx/cy = centro de la esfera en pantalla (coordenadas -1..1), se actualiza cada cuadro
+const nearSphere = () => Math.hypot(pointer.x - pointer.cx, pointer.y - pointer.cy);
 
 const usePointerTracking = (el: React.RefObject<HTMLDivElement>) => {
   useEffect(() => {
@@ -61,8 +63,8 @@ const RippleRing = ({ radius, delay, opacity }: { radius: number, delay: number,
     return (
         <Torus ref={ref} args={[radius, 0.02, 16, 128]} rotation={[Math.PI / 2, 0, 0]}>
             <meshStandardMaterial 
-                color="#A8A29E" 
-                roughness={0.1} 
+                color="#D9B36A" 
+                roughness={0.15} 
                 metalness={0.8} 
                 transparent 
                 opacity={opacity} 
@@ -80,7 +82,7 @@ const InnerGalaxy = () => {
     const spin = useRef(0);
     useFrame((_, dt) => {
         // giro lento; se acelera y brilla cuando el cursor se acerca a la esfera
-        const near = Math.max(0, 1 - Math.hypot(pointer.x, pointer.y - 0.27) / 0.55);
+        const near = Math.max(0, 1 - nearSphere() / 0.55);
         spin.current += dt * (0.05 + near * 0.35);
         if (ref.current) {
             ref.current.rotation.z = -spin.current;
@@ -94,11 +96,62 @@ const InnerGalaxy = () => {
     });
     return (
         <Billboard position={[0, 0.5, 0]}>
-            <mesh ref={ref} position={[0, 0, 0.505]} renderOrder={2}>
-                <circleGeometry args={[0.37, 96]} />
+            <mesh ref={ref} position={[0, 0, 0.05]} renderOrder={1}>
+                <circleGeometry args={[0.4, 96]} />
                 <meshBasicMaterial ref={mat} map={tex} transparent depthWrite={false} toneMapped={false} />
             </mesh>
         </Billboard>
+    );
+};
+
+// Polvo de estrellas dentro de la esfera, para dar profundidad al cosmos.
+// Mapa de entorno con el cosmos dorado (reemplaza el HDRI de la playa).
+const CosmosEnvironment = () => {
+    const tex = useTexture('/cosmos-dorado.jpg');
+    const env = React.useMemo(() => {
+        const c = tex.clone();
+        c.mapping = THREE.EquirectangularReflectionMapping;
+        c.colorSpace = THREE.SRGBColorSpace;
+        c.needsUpdate = true;
+        return c;
+    }, [tex]);
+    return <Environment map={env} environmentIntensity={1.4} />;
+};
+
+// El universo dentro de la esfera: el cosmos dorado pintado por dentro de una esfera interior.
+const CosmosCore = () => {
+    const tex = useTexture('/cosmos-dorado.jpg');
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const ref = useRef<THREE.Mesh>(null);
+    useFrame((_, dt) => { if (ref.current) ref.current.rotation.y -= dt * 0.02; });
+    return (
+        <mesh ref={ref} position={[0, 0.5, 0]} renderOrder={0}>
+            <sphereGeometry args={[0.49, 64, 64]} />
+            <meshBasicMaterial map={tex} side={THREE.BackSide} toneMapped={false} />
+        </mesh>
+    );
+};
+
+const CosmosDust = () => {
+    const ref = useRef<THREE.Points>(null);
+    const geo = React.useMemo(() => {
+        const n = 900, pos = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+            const r = 0.44 * Math.cbrt(Math.random());
+            const t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+            pos[i * 3] = r * Math.sin(p) * Math.cos(t);
+            pos[i * 3 + 1] = r * Math.sin(p) * Math.sin(t) * 0.55; // disco aplanado
+            pos[i * 3 + 2] = r * Math.cos(p);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        return g;
+    }, []);
+    useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.04; });
+    return (
+        <points ref={ref} geometry={geo} position={[0, 0.5, 0]} renderOrder={2}>
+            <pointsMaterial color="#FFE2A0" size={0.012} sizeAttenuation transparent opacity={0.9} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </points>
     );
 };
 
@@ -119,15 +172,20 @@ const CentralDroplet = () => {
           {/* esfera más grande que la original (escala 1.8) */}
           <group scale={1.8} position={[0, -0.35, 0]}>
             <InnerGalaxy />
-            <Sphere args={[0.5, 64, 64]} position={[0, 0.5, 0]}>
-                <MeshDistortMaterial
-                    color="#C5A059"
-                    envMapIntensity={3}
+            <CosmosDust />
+            <CosmosCore />
+            {/* cáscara de cristal: reflejos del cosmos dorado y brillo en el borde */}
+            <Sphere args={[0.5, 128, 128]} position={[0, 0.5, 0]} renderOrder={3}>
+                <meshPhysicalMaterial
+                    color="#FFF3DA"
+                    metalness={0}
+                    roughness={0.02}
                     clearcoat={1}
                     clearcoatRoughness={0}
-                    metalness={1}
-                    roughness={0}
-                    distort={0}
+                    envMapIntensity={2.2}
+                    transparent
+                    opacity={0.32}
+                    depthWrite={false}
                 />
             </Sphere>
           </group>
@@ -144,7 +202,7 @@ const PulseRings = () => {
     const lastAuto = useRef(0);
     useFrame(() => {
         const now = performance.now();
-        const near = Math.hypot(pointer.x, pointer.y - 0.27) < 0.3;
+        const near = nearSphere() < 0.3;
         if (near && !wasNear.current && now - lastAuto.current > 1500) {
             pointer.pulses.push(now);
             lastAuto.current = now;
@@ -179,6 +237,32 @@ const PulseRings = () => {
     );
 };
 
+/* Composición: en escritorio la esfera va a la derecha del texto; en móvil, arriba del texto. */
+const Stage = ({ children }: { children: React.ReactNode }) => {
+    const ref = useRef<THREE.Group>(null);
+    const { size, camera } = useThree();
+    const v = new THREE.Vector3();
+    useFrame(() => {
+        const g = ref.current;
+        if (!g) return;
+        const aspect = size.width / size.height;
+        const wide = size.width >= 1024;
+        const tx = wide ? 0.42 * aspect * 2.55 : 0;
+        const ty = wide ? -0.3 : 0.95;
+        const sc = wide ? 1.12 : Math.min(0.78, 0.48 + aspect * 0.5);
+        g.position.x = THREE.MathUtils.lerp(g.position.x, tx, 0.1);
+        g.position.y = THREE.MathUtils.lerp(g.position.y, ty, 0.1);
+        g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, sc, 0.1));
+        // centro de la esfera (mundo 0, 0.55, 0 dentro del escenario) proyectado a pantalla
+        v.set(0, 0.55, 0);
+        g.localToWorld(v);
+        v.project(camera);
+        pointer.cx = v.x;
+        pointer.cy = v.y;
+    });
+    return <group ref={ref}>{children}</group>;
+};
+
 export const HeroScene: React.FC = () => {
   const wrap = useRef<HTMLDivElement>(null);
   usePointerTracking(wrap);
@@ -191,9 +275,10 @@ export const HeroScene: React.FC = () => {
             <spotLight position={[-10, 5, -5]} angle={0.5} penumbra={1} intensity={1} color="#C5A059" />
             <pointLight position={[0, -5, 0]} intensity={1} color="#C5A059" />
 
+            <Stage>
             <CentralDroplet />
             <PulseRings />
-            
+
             <group position={[0, -1, 0]} rotation={[0.4, 0, 0]}>
                 <RippleRing radius={1.5} delay={0} opacity={0.6} />
                 <RippleRing radius={2.5} delay={1} opacity={0.5} />
@@ -202,9 +287,11 @@ export const HeroScene: React.FC = () => {
                 <RippleRing radius={5.5} delay={4} opacity={0.2} />
                 <RippleRing radius={6.5} delay={5} opacity={0.1} />
             </group>
+            </Stage>
 
-            {/* Restored Beach HDRI as requested */}
-            <Environment files="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/umhlanga_sunrise_1k.hdr" />
+            {/* Entorno de cosmos dorado (reflejos y refracción); el fondo visible sigue siendo crema */}
+            <CosmosEnvironment />
+            <color attach="background" args={['#F9F8F4']} />
             
             <fog attach="fog" args={['#F9F8F4', 5, 20]} />
         </Suspense>

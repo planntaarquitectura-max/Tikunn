@@ -122,28 +122,32 @@ const Nav: React.FC = () => {
 
 /* Portada original: esfera dorada 3D sobre ondas (components/QuantumScene.tsx), ahora con una galaxia en su centro. */
 const Hero: React.FC = () => (
-  <header className="relative h-screen min-h-[640px] flex items-center justify-center overflow-hidden">
+  <header className="relative h-screen min-h-[680px] flex items-end lg:items-center overflow-hidden">
     <HeroScene />
-    {/* viñeta: centro transparente, bordes opacos */}
-    <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(249,248,244,0.0)_0%,rgba(249,248,244,0.3)_40%,rgba(249,248,244,1)_100%)]" />
+    {/* viñeta: transparente alrededor de la esfera, crema hacia los bordes */}
+    <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_50%_30%,rgba(249,248,244,0)_0%,rgba(249,248,244,0.25)_38%,rgba(249,248,244,1)_85%)] lg:bg-[radial-gradient(circle_at_70%_45%,rgba(249,248,244,0)_0%,rgba(249,248,244,0.25)_35%,rgba(249,248,244,1)_90%)]" />
+    {/* velo para que el texto respire sobre las ondas */}
+    <div className="absolute inset-x-0 bottom-0 h-[62%] lg:hidden z-0 pointer-events-none bg-gradient-to-t from-tk-cream via-tk-cream/85 to-transparent" />
+    <div className="hidden lg:block absolute inset-y-0 left-0 w-[58%] z-0 pointer-events-none bg-gradient-to-r from-tk-cream via-tk-cream/80 to-transparent" />
     <GoldDust />
-    <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }}>
-        <Eyebrow center>Tikún · corrección</Eyebrow>
-        <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-medium leading-tight md:leading-[0.95] mb-8 text-tk-ink drop-shadow-sm">
-          Transforma tus <br />patrones internos
-          <span className="block italic font-normal text-stone-600 text-3xl md:text-5xl mt-4">expande tu realidad</span>
+    <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 pb-24 lg:pb-0">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }} className="max-w-xl lg:max-w-[560px] mx-auto lg:mx-0 text-center lg:text-left">
+        <div className="hidden lg:block"><Eyebrow>Tikún · corrección</Eyebrow></div>
+        <div className="lg:hidden"><Eyebrow center>Tikún · corrección</Eyebrow></div>
+        <h1 className="font-serif text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[5.2rem] font-medium leading-[1.02] mb-6 lg:mb-8 text-tk-ink">
+          Transforma tus patrones internos
+          <span className="block italic font-normal text-stone-500 text-2xl sm:text-3xl lg:text-4xl mt-3 lg:mt-5">expande tu realidad</span>
         </h1>
-        <p className="max-w-2xl mx-auto text-lg md:text-xl text-stone-700 font-light leading-relaxed mb-10">
+        <p className="max-w-md mx-auto lg:mx-0 text-base md:text-lg text-stone-600 font-light leading-relaxed mb-8 lg:mb-10">
           Sesiones, programas y talleres para reconocer lo que se repite en tu vida y corregirlo desde la raíz.
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-6">
+        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-4">
           <GoldButton href={CALENDLY} external>Agenda tu sesión</GoldButton>
           <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
         </div>
       </motion.div>
     </div>
-    <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-[11px] tracking-[0.25em] uppercase text-stone-500 hover:text-tk-ink transition-colors">
+    <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-[11px] tracking-[0.25em] uppercase text-stone-500 hover:text-tk-ink transition-colors">
       Descubre
       <span className="p-2 border border-stone-300 rounded-full bg-white/50"><ArrowDown size={16} /></span>
     </a>
