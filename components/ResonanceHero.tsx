@@ -1,5 +1,5 @@
 /**
- * Portada: esfera de cristal dorado con un universo dentro, sobre anillos de resonancia.
+ * Portada: esfera de oro pulido que refleja el cosmos, sobre anillos de resonancia.
  * La imagen es fija (ligera); encima van animaciones sutiles: brillo, destellos y ondas.
  */
 import React, { useRef } from 'react';
@@ -45,13 +45,12 @@ const Ripple: React.FC<{ offset: number; period: number }> = ({ offset, period }
 
 // Coordenadas en % de la imagen (2000 x 1753)
 const STARS = [
-  { x: 47, y: 24.5, s: 1.3, d: 0 },
-  { x: 58.3, y: 34.2, s: 1.1, d: 1.2 },
-  { x: 38.5, y: 36, s: 0.9, d: 2.1 },
-  { x: 50.3, y: 53.9, s: 0.7, d: 0.6 },
-  { x: 30, y: 58.5, s: 0.6, d: 2.8 },
-  { x: 41.5, y: 19.7, s: 0.5, d: 1.7 },
-  { x: 20.8, y: 31.4, s: 0.55, d: 3.3 },
+  { x: 58.6, y: 34.1, s: 1.4, d: 0 },   // destello principal en la esfera
+  { x: 36.8, y: 75.6, s: 1.0, d: 1.4 }, // galaxia del anillo interior
+  { x: 37.2, y: 59.1, s: 0.7, d: 2.3 }, // galaxia reflejada en la esfera
+  { x: 16.3, y: 36, s: 0.45, d: 0.8 },
+  { x: 22.2, y: 41.5, s: 0.4, d: 3.1 },
+  { x: 47, y: 13.5, s: 0.4, d: 1.9 },
 ];
 
 const Sparkle: React.FC<{ x: number; y: number; s: number; d: number }> = ({ x, y, s, d }) => (
@@ -108,7 +107,7 @@ export const ResonanceHero: React.FC<{ className?: string }> = ({ className }) =
             {/* respiración de la luz dentro de la esfera */}
             <motion.div
               className="absolute pointer-events-none mix-blend-screen rounded-full"
-              style={{ left: '14%', top: '9%', width: '52%', aspectRatio: '1', background: 'radial-gradient(circle at 48% 45%, rgba(255,226,150,0.55), rgba(255,210,120,0.15) 45%, transparent 70%)' }}
+              style={{ left: '14%', top: '9%', width: '52%', aspectRatio: '1', background: 'radial-gradient(circle at 48% 45%, rgba(255,226,150,0.35), rgba(255,210,120,0.1) 45%, transparent 70%)' }}
               animate={{ opacity: [0.2, 0.75, 0.2] }}
               transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             />
