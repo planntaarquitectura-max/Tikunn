@@ -1,468 +1,562 @@
-
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
 */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
+import { PatternGlyph } from './components/PatternSymbol';
 import { HeroScene } from './components/QuantumScene';
-import { ArrowDown, Menu, X, BookOpen, ChevronDown, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { GoldDust } from './components/GoldDust';
 
-const AccordionItem = ({ title, children }: { title: string, children?: React.ReactNode }) => {
-  const [isOpen, setIsOpen] = useState(false);
+// Mientras se repara Calendly, las citas se piden por correo.
+const CALENDLY = 'mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20quiero%20agendar%20una%20sesi%C3%B3n.';
+const AGENDA_ENTREVISTA = 'mailto:info@tikunn.com?subject=Quiero%20agendar%20una%20sesi%C3%B3n&body=Hola%2C%20vi%20la%20entrevista%20en%20Campestre%20Media%20y%20quiero%20agendar%20una%20sesi%C3%B3n.';
+const VIDEO_ID = 'QVUwzA0kjv8';
 
-  return (
-    <div className="border-b border-stone-200 last:border-0">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full py-5 flex justify-between items-center text-left group focus:outline-none"
-      >
-        <span className={`font-serif text-xl transition-colors duration-300 ${isOpen ? 'text-nobel-gold' : 'text-stone-800 group-hover:text-nobel-gold'}`}>
-          {title}
-        </span>
-        <ChevronDown 
-          size={20} 
-          className={`text-nobel-gold transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} 
-        />
-      </button>
-      <div 
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-48 opacity-100 mb-4' : 'max-h-0 opacity-0'}`}
-      >
-        <div className="text-stone-600 leading-relaxed text-base pr-4">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
+const NAV = [
+  { id: 'tikun', label: 'Tikún' },
+  { id: 'proceso', label: 'Proceso' },
+  { id: 'experiencias', label: 'Experiencias' },
+  { id: 'sandy', label: 'Sandy Alvo' },
+  { id: 'medios', label: 'En medios' },
+  { id: 'cursos', label: 'Cursos' },
+];
+
+const scrollTo = (id: string) => (e?: React.MouseEvent) => {
+  e?.preventDefault();
+  const el = document.getElementById(id);
+  if (!el) return;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
 };
 
-const TestimonialCarousel = () => {
-  const testimonials = [
-    {
-      quote: "Tikunn cambió mi perspectiva completamente. Logré desbloquear patrones que llevaba años repitiendo y encontrar una paz que no conocía.",
-      author: "María González",
-      role: "Emprendedora"
-    },
-    {
-      quote: "La claridad que obtuve en las sesiones es impresionante. Mi negocio fluye de una manera totalmente distinta desde que realineé mi energía.",
-      author: "Carlos Rodríguez",
-      role: "Director Creativo"
-    },
-    {
-      quote: "Una experiencia profunda y transformadora. Sandy tiene una capacidad única para ver lo que está oculto y guiarte hacia tu verdad.",
-      author: "Ana López",
-      role: "Arquitecta"
-    },
-     {
-      quote: "Cada sesión me ayuda a ver con claridad lo que antes no podía reconocer. Salgo más en paz, más centrado y con un sentido renovado de dirección en mi vida.",
-      author: "Javier Martínez",
-      role: "Consultor"
-    }
-  ];
+/* ---------- utilidades visuales ---------- */
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({ children, delay = 0, className }) => (
+  <motion.div
+    className={className}
+    initial={{ opacity: 0, y: 28 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: '-80px' }}
+    transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+  >
+    {children}
+  </motion.div>
+);
 
-  const next = () => {
-    setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-  };
+const Eyebrow: React.FC<{ children: React.ReactNode; center?: boolean }> = ({ children, center }) => (
+  <div className={`flex items-center gap-3 mb-6 text-[11px] font-semibold tracking-[0.28em] uppercase text-tk-gold ${center ? 'justify-center' : ''}`}>
+    <span className="w-8 h-px bg-tk-gold" />
+    {children}
+    {center && <span className="w-8 h-px bg-tk-gold" />}
+  </div>
+);
 
-  const prev = () => {
-    setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
+const GoldButton: React.FC<{ href: string; children: React.ReactNode; onClick?: (e: React.MouseEvent) => void; external?: boolean }> = ({ href, children, onClick, external }) => (
+  <a
+    href={href}
+    onClick={onClick}
+    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    className="group inline-flex items-center gap-3 px-7 py-4 bg-tk-ink text-tk-cream text-xs font-semibold tracking-[0.2em] uppercase rounded-full hover:bg-tk-gold transition-colors duration-500"
+  >
+    {children}
+    <ArrowRight size={16} className="transition-transform duration-500 group-hover:translate-x-1" />
+  </a>
+);
 
-  return (
-    <div className="relative max-w-4xl mx-auto px-4 md:px-12">
-      <div className="overflow-hidden">
-        <div 
-            className="flex transition-transform duration-500 ease-in-out" 
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-        >
-          {testimonials.map((t, i) => (
-            <div key={i} className="w-full flex-shrink-0 px-4 text-center">
-              <div className="mb-6 text-nobel-gold">
-                <svg className="w-10 h-10 mx-auto opacity-50" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M14.017 21L14.017 18C14.017 16.896 14.789 15.547 15.422 14.501C15.118 14.501 14.914 14.501 14.914 14.501C12.358 14.501 10.259 12.441 10.259 9.85C10.259 7.29 12.33 5.379 14.869 5.379C17.408 5.379 19.507 7.439 19.507 9.85C19.507 14.591 16.516 19.743 14.017 21ZM5 21L5 18C5 16.896 5.772 15.547 6.406 14.501C6.101 14.501 5.897 14.501 5.897 14.501C3.341 14.501 1.242 12.441 1.242 9.85C1.242 7.29 3.313 5.379 5.852 5.379C8.391 5.379 10.49 7.439 10.49 9.85C10.49 14.591 7.499 19.743 5 21Z" />
-                </svg>
-              </div>
-              <p className="font-serif text-xl md:text-3xl text-stone-800 italic mb-8 leading-relaxed">"{t.quote}"</p>
-              <div>
-                <h4 className="font-bold text-stone-900 tracking-wide">{t.author}</h4>
-                <p className="text-stone-500 text-sm uppercase tracking-widest mt-1">{t.role}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      
-      {/* Controls */}
-      <button 
-        onClick={prev} 
-        className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-stone-400 hover:text-nobel-gold transition-colors focus:outline-none"
-        aria-label="Previous testimonial"
-      >
-        <ChevronLeft size={32} />
-      </button>
-      <button 
-        onClick={next} 
-        className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-stone-400 hover:text-nobel-gold transition-colors focus:outline-none"
-        aria-label="Next testimonial"
-      >
-        <ChevronRight size={32} />
-      </button>
+const GhostLink: React.FC<{ href: string; children: React.ReactNode; onClick?: (e: React.MouseEvent) => void; external?: boolean }> = ({ href, children, onClick, external }) => (
+  <a
+    href={href}
+    onClick={onClick}
+    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase text-stone-600 border-b border-stone-300 pb-1 hover:text-tk-gold hover:border-tk-gold transition-colors"
+  >
+    {children}
+  </a>
+);
 
-      {/* Dots */}
-      <div className="flex justify-center gap-2 mt-8">
-        {testimonials.map((_, i) => (
-            <button 
-                key={i}
-                onClick={() => setCurrentIndex(i)}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex ? 'bg-nobel-gold w-6' : 'bg-stone-300 hover:bg-stone-400'}`}
-                aria-label={`Go to testimonial ${i + 1}`}
-            />
-        ))}
-      </div>
-    </div>
-  );
-};
+/* ---------- secciones ---------- */
 
-const CourseBadge = () => {
-  return (
-    <a 
-      href="#agenda" 
-      onClick={(e) => {
-        e.preventDefault();
-        const element = document.getElementById('agenda');
-        if (element) {
-          const headerOffset = 100;
-          const elementPosition = element.getBoundingClientRect().top;
-          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-          window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-        }
-      }}
-      className="absolute bottom-8 right-6 md:bottom-12 md:right-12 z-20 flex items-center justify-center w-44 h-44 group cursor-pointer animate-fade-in hover:scale-105 transition-transform duration-300"
-    >
-      {/* Rotating Text Ring */}
-      <div className="absolute inset-0 w-full h-full animate-spin-slow">
-         <svg viewBox="0 0 100 100" width="100%" height="100%" className="overflow-visible">
-           <defs>
-             <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
-           </defs>
-           <text fontSize="10.2">
-             <textPath href="#circlePath" className="font-serif font-bold tracking-[0.11em] uppercase fill-stone-800">
-               • INSCRIPCIÓN • NUEVOS CURSOS
-             </textPath>
-           </text>
-         </svg>
-      </div>
-      
-      {/* Center Circle - Shiny Gold Gradient matching the sphere */}
-      <div className="absolute w-20 h-20 bg-gradient-to-br from-[#E6C985] to-[#C5A059] rounded-full flex items-center justify-center text-white shadow-lg shadow-[#C5A059]/40 border-2 border-white group-hover:brightness-110 transition-all duration-300">
-         <Calendar size={32} className="stroke-[1.5]" />
-      </div>
-    </a>
-  );
-};
-
-const App: React.FC = () => {
+const Nav: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const h = () => setScrolled(window.scrollY > 40);
+    h();
+    window.addEventListener('scroll', h);
+    return () => window.removeEventListener('scroll', h);
   }, []);
-
-  const scrollToSection = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      // Account for fixed header offset
-      const headerOffset = 100;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth"
-      });
-    }
-  };
+  const go = (id: string) => (e: React.MouseEvent) => { setOpen(false); scrollTo(id)(e); };
 
   return (
-    <div className="min-h-screen bg-[#F9F8F4] text-stone-800 selection:bg-nobel-gold selection:text-white">
-      
-      {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-[#F9F8F4]/90 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'}`}>
-        <div className="container mx-auto px-6 flex justify-between items-center">
-          <div className="flex items-center cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <img 
-              src="https://github.com/planntaarquitectura-max/Tikunn/blob/main/SF.png?raw=true" 
-              alt="Tikunn" 
-              className="h-24 md:h-36 w-auto object-contain"
-            />
+    <>
+      <nav className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'bg-tk-cream/85 backdrop-blur-md border-b border-stone-200/70 py-3' : 'py-6'}`}>
+        <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+          <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center gap-3">
+            <img src="/tikunn-simbolo.png" alt="" className="h-9 w-auto" />
+            <img src="/tikunn-palabra.png" alt="TIKUNN" className="h-3.5 w-auto" />
+          </a>
+          <div className="hidden lg:flex items-center gap-8 text-[11px] font-medium tracking-[0.22em] uppercase text-stone-600">
+            {NAV.map((n) => (
+              <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} className="hover:text-tk-gold transition-colors">{n.label}</a>
+            ))}
+            <a href={CALENDLY} className="ml-2 px-5 py-2.5 rounded-full border border-tk-gold text-tk-ink hover:bg-tk-gold hover:text-white transition-colors">
+              Agenda
+            </a>
           </div>
-          
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide text-stone-600">
-            <a href="#introduction" onClick={scrollToSection('introduction')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Introducción</a>
-            <a href="#science" onClick={scrollToSection('science')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Experiencias</a>
-            <a href="#impact" onClick={scrollToSection('impact')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Biografía</a>
-            <a href="#medios" onClick={scrollToSection('medios')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">En medios</a>
-            <a href="#testimonials" onClick={scrollToSection('testimonials')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Testimonios</a>
-            <a href="#agenda" onClick={scrollToSection('agenda')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Agenda</a>
-          </div>
-
-          <button className="md:hidden text-stone-900 p-2" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X /> : <Menu />}
+          <button className="lg:hidden p-2 text-tk-ink" onClick={() => setOpen(!open)} aria-label="Menú">
+            {open ? <X /> : <Menu />}
           </button>
         </div>
       </nav>
-
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#F9F8F4] flex flex-col items-center justify-center gap-8 text-xl font-serif animate-fade-in">
-            <a href="#introduction" onClick={scrollToSection('introduction')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Introducción</a>
-            <a href="#science" onClick={scrollToSection('science')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Experiencias</a>
-            <a href="#impact" onClick={scrollToSection('impact')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Biografía</a>
-            <a href="#medios" onClick={scrollToSection('medios')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">En medios</a>
-            <a href="#testimonials" onClick={scrollToSection('testimonials')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Testimonios</a>
-            <a href="#agenda" onClick={scrollToSection('agenda')} className="hover:text-nobel-gold transition-colors cursor-pointer uppercase">Agenda</a>
+      {open && (
+        <div className="fixed inset-0 z-40 bg-tk-cream flex flex-col items-center justify-center gap-7 font-serif text-3xl animate-fade-in">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} className="hover:text-tk-gold transition-colors">{n.label}</a>
+          ))}
+          <a href={CALENDLY} className="mt-4 text-sm font-sans font-semibold tracking-[0.2em] uppercase text-tk-gold">Agenda tu sesión</a>
         </div>
       )}
-
-      {/* Hero Section */}
-      <header className="relative h-screen flex items-center justify-center overflow-hidden">
-        <HeroScene />
-        
-        {/* Gradient Overlay - Vignette: Transparent center, Opaque edges */}
-        <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(249,248,244,0.0)_0%,rgba(249,248,244,0.3)_40%,rgba(249,248,244,1)_100%)]" />
-
-        <div className="relative z-10 container mx-auto px-6 text-center">
-          <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-medium leading-tight md:leading-[0.9] mb-8 text-stone-900 drop-shadow-sm">
-            Transforming <br/> Inner Patterns <br/><span className="italic font-normal text-stone-600 text-3xl md:text-5xl block mt-4">for Extraordinary Lives</span>
-          </h1>
-          <p className="max-w-2xl mx-auto text-lg md:text-xl text-stone-700 font-light leading-relaxed mb-12">
-            Cambia tu interior, expande tu realidad
-          </p>
-          
-          <div className="flex justify-center">
-             <a href="#introduction" onClick={scrollToSection('introduction')} className="group flex flex-col items-center gap-2 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors cursor-pointer">
-                <span>DISCOVER</span>
-                <span className="p-2 border border-stone-300 rounded-full group-hover:border-stone-900 transition-colors bg-white/50">
-                    <ArrowDown size={16} />
-                </span>
-             </a>
-          </div>
-        </div>
-
-        {/* Floating Course Badge */}
-        <CourseBadge />
-
-      </header>
-
-      <main>
-        {/* Introduction */}
-        <section id="introduction" className="py-24 bg-white">
-          <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
-            <div className="md:col-span-4">
-              <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">INTRODUCCIÓN</div>
-              <h2 className="font-serif text-4xl mb-6 leading-tight text-stone-900">La Corrección Cuántica de tu Realidad</h2>
-              <div className="w-16 h-1 bg-nobel-gold mb-6"></div>
-            </div>
-            <div className="md:col-span-8 text-lg text-stone-600 leading-relaxed space-y-6">
-              <p>
-                <span className="text-5xl float-left mr-3 mt-[-8px] font-serif text-nobel-gold">T</span>ikunn viene de la palabra aramea Tikún, que significa “corrección”.
-                Se refiere a los aspectos que estamos llamados a reparar en esta vida, de manera individual, para convertirnos en una contribución colectiva a todo lo que nos rodea. Nacemos con un Tikún que muestra cómo nuestro pasado influye en nuestro presente y cómo cada elección que hacemos abre —o cierra— las posibilidades de nuestro futuro.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* The Science: Experiencias */}
-        <section id="science" className="py-24 bg-white border-t border-stone-100">
-            <div className="container mx-auto px-6">
-                <div className="max-w-4xl mx-auto">
-                    <div>
-                        <h2 className="font-serif text-4xl md:text-5xl mb-8 text-stone-900">Experiencias</h2>
-                        
-                        <div className="mt-2">
-                           <AccordionItem title="Sesiones Individuales">
-                             Identificación precisa y disolución de patrones inconscientes mediante test muscular y protocolos de resonancia, restaurando tu coherencia bioenergética para desbloquear situaciones específicas en tu vida.
-                           </AccordionItem>
-                           <AccordionItem title="Programas Cuánticos">
-                             Procesos inmersivos de 6 a 12 semanas diseñados para generar saltos cuánticos en áreas fundamentales: Abundancia Financiera, Relaciones Conscientes y Propósito Vital.
-                           </AccordionItem>
-                           <AccordionItem title="Resonancia Empresarial">
-                             Consultoría estratégica para líderes y fundadores. Alineamos la estructura energética de tu negocio para eliminar fricciones sistémicas y potenciar un crecimiento orgánico y expansivo.
-                           </AccordionItem>
-                           <AccordionItem title="Talleres de Frecuencia">
-                             Experiencias grupales de alto impacto donde utilizamos sonido, movimiento y consciencia para elevar tu vibración basal y anclar nuevos estados de posibilidad.
-                           </AccordionItem>
-                           <AccordionItem title="Mentoría Estratégica">
-                             Acompañamiento 1 a 1 de alto nivel para visionarios que buscan integrar su diseño humano y energético con sus decisiones de negocio e impacto global.
-                           </AccordionItem>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {/* Impact / Biografía */}
-        <section id="impact" className="py-24 bg-white border-t border-stone-200">
-             <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12">
-                <div className="md:col-span-5 relative">
-                    <div className="aspect-[3/4] md:aspect-auto md:h-full bg-black rounded-xl overflow-hidden relative border border-stone-800 shadow-md">
-                        <img 
-                          src="https://github.com/planntaarquitectura-max/Tikunn/blob/main/IMG_4072.JPG?raw=true" 
-                          alt="Sandy Alvo" 
-                          className="w-full h-full object-contain" 
-                        />
-                    </div>
-                </div>
-                <div className="md:col-span-7 flex flex-col justify-center">
-                    <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">BIOGRAFÍA</div>
-                    <h2 className="font-serif text-4xl mb-6 text-stone-900">Sandy Alvo</h2>
-                    <p className="text-lg text-stone-600 mb-6 leading-relaxed">
-                        Nací en Guadalajara, Jalisco, un territorio donde la sabiduría ancestral convive con la visión de futuro. Durante más de once años he integrado principios de Física Cuántica, coherencia energética y neurociencia aplicada para transformar procesos personales, familiares, profesionales y empresariales.
-                    </p>
-                    <p className="text-lg text-stone-600 mb-6 leading-relaxed">
-                        Fundé Tikunn como un espacio de expansión: un laboratorio de transformación donde desarrollo seminarios, clases maestras, experiencias de repatterning y proyectos que buscan elevar la conciencia colectiva y catalizar nuevas líneas de realidad.
-                    </p>
-                    <p className="text-lg text-stone-600 mb-6 leading-relaxed">
-                        Integro diversas herramientas terapéuticas en mi práctica, entre ellas la psicoterapia, la facilitación de procesos individuales, la física cuántica aplicada, la decodificación emocional y las constelaciones familiares. También trabajo de manera profunda con el C-PTSD, el Niño Interior, el reparenting y la actualización de patrones que limitan la vida cotidiana. Mi camino incorpora además la base de los Programas de 12 Pasos, la comprensión de los sistemas disfuncionales y una mirada sistémica que atraviesa cada proceso. Vivo en Baja California, donde equilibro la práctica terapéutica con la maternidad consciente junto a mi familia, integrando una visión humana y real de las dinámicas personales y familiares.
-                    </p>
-                    <p className="text-lg text-stone-600 mb-8 leading-relaxed">
-                        Acompaño a empresarios, líderes y familias de alto rendimiento a disolver interferencias inconscientes, activar campos de coherencia y amplificar impacto, claridad y propósito desde una comprensión profunda de la dinámica humana y la expansión de la conciencia.
-                    </p>
-                    
-                    <div className="p-6 bg-[#F9F8F4] border border-stone-200 rounded-lg border-l-4 border-l-nobel-gold">
-                        <p className="font-serif italic text-xl text-stone-800 mb-4">
-                            “The extraordinary is always possible, no matter what.”
-                        </p>
-                        <span className="text-sm font-bold text-stone-500 tracking-wider uppercase">— Chloe Faith Wordsworth</span>
-                    </div>
-                </div>
-             </div>
-        </section>
-
-        {/* En medios */}
-        <section id="medios" className="py-24 bg-[#F9F8F4] border-t border-stone-200">
-            <div className="container mx-auto px-6">
-                <div className="max-w-4xl mx-auto">
-                    <div className="text-center mb-12">
-                        <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">EN MEDIOS</div>
-                        <h2 className="font-serif text-4xl md:text-5xl mb-4 text-stone-900">Sandy Alvo <span className="italic font-normal text-stone-600">en entrevista</span></h2>
-                        <div className="w-16 h-1 bg-nobel-gold mx-auto mb-6"></div>
-                        <p className="text-lg text-stone-600 leading-relaxed max-w-2xl mx-auto">
-                            Una conversación sobre los patrones que heredamos, cómo se corrigen y lo que cambia en tu vida cuando decides transformarlos desde adentro.
-                        </p>
-                    </div>
-
-                    <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-md border border-stone-200 bg-black">
-                        <iframe
-                            className="absolute inset-0 w-full h-full"
-                            src="https://www.youtube-nocookie.com/embed/QVUwzA0kjv8?rel=0"
-                            title="Entrevista a Sandy Alvo"
-                            loading="lazy"
-                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                        />
-                    </div>
-
-                    <div className="mt-12 text-center">
-                        <p className="font-serif italic text-xl md:text-2xl text-stone-800 mb-8">¿Te resonó la entrevista? Da el siguiente paso.</p>
-                        <a
-                            href="https://calendly.com/tikunn/sesion?utm_source=web&utm_medium=entrevista&utm_campaign=en-medios"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-br from-[#E6C985] to-[#C5A059] text-white text-sm font-bold tracking-widest uppercase rounded-full shadow-lg shadow-[#C5A059]/30 hover:brightness-110 transition-all"
-                        >
-                            <Calendar size={18} className="stroke-[1.5]" />
-                            Agenda tu sesión
-                        </a>
-                        <div className="mt-4">
-                            <a
-                                href="https://youtu.be/QVUwzA0kjv8"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm font-medium tracking-wide text-stone-500 border-b border-stone-300 pb-1 hover:text-nobel-gold hover:border-nobel-gold transition-colors"
-                            >
-                                Ver en YouTube
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {/* Testimonials */}
-        <section id="testimonials" className="py-24 bg-white border-t border-stone-200">
-            <div className="container mx-auto px-6">
-                <div className="text-center mb-12">
-                    <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">TESTIMONIOS</div>
-                    <h2 className="font-serif text-4xl md:text-5xl mb-4 text-stone-900">Lo que dicen nuestros clientes</h2>
-                </div>
-                <TestimonialCarousel />
-            </div>
-        </section>
-
-        {/* Agenda */}
-        <section id="agenda" className="py-24 bg-[#F9F8F4] border-t border-stone-200">
-             <div className="container mx-auto px-6">
-                <div className="max-w-4xl mx-auto text-center">
-                    <div className="inline-block mb-3 text-xs font-bold tracking-widest text-stone-500 uppercase">CALENDARIO</div>
-                    <h2 className="font-serif text-4xl md:text-5xl mb-8 text-stone-900">Agenda</h2>
-                    <p className="text-lg text-stone-600 mb-12 leading-relaxed">
-                        Consulta la disponibilidad para sesiones individuales y las fechas de nuestros próximos encuentros presenciales y online.
-                    </p>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-                        <div className="p-8 bg-white border border-stone-200 rounded-xl hover:border-nobel-gold/50 transition-colors shadow-sm group">
-                            <h3 className="font-serif text-2xl mb-2 text-stone-900 group-hover:text-nobel-gold transition-colors">Sesiones 1:1</h3>
-                            <p className="text-stone-500 mb-6">Reserva tu espacio para un proceso profundo de transformación personal.</p>
-                            <a 
-                                href="https://calendly.com/tikunn/sesion?back=1&month=2025-11" 
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-sm font-bold tracking-widest uppercase border-b border-stone-300 pb-1 hover:border-nobel-gold hover:text-nobel-gold transition-colors inline-block"
-                            >
-                                Reservar Ahora
-                            </a>
-                        </div>
-                        <div className="p-8 bg-white border border-stone-200 rounded-xl hover:border-nobel-gold/50 transition-colors shadow-sm group">
-                            <h3 className="font-serif text-2xl mb-2 text-stone-900 group-hover:text-nobel-gold transition-colors">Próximos Talleres</h3>
-                            <p className="text-stone-500 mb-6">Inscripciones abiertas para "Espiral de Intenciones Diciembre 2025".</p>
-                          <a 
-  href="https://raw.githubusercontent.com/planntaarquitectura-max/Tikunn/refs/heads/main/ESPIRAL%202025.jpg"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="text-sm font-bold tracking-widest uppercase border-b border-stone-300 pb-1 hover:border-nobel-gold hover:text-nobel-gold transition-colors inline-block"
->
-  Ver Detalles
-</a>
-                        </div>
-                    </div>
-                </div>
-             </div>
-        </section>
-
-      </main>
-
-      <footer className="bg-stone-900 text-stone-400 py-16 border-t border-stone-800">
-        <div className="container mx-auto px-6 text-center">
-            <h4 className="font-serif text-xl text-white mb-6">Tikunn</h4>
-            <div className="font-serif text-lg text-stone-300 mb-3">
-                © 2025 Tikunn. Sesiones • Seminarios • Experiencias Cuánticas
-            </div>
-            <a href="mailto:info@tikunn.com" className="text-nobel-gold hover:text-white transition-colors text-sm font-medium tracking-wide">
-                Contacto: info@tikunn.com
-            </a>
-        </div>
-      </footer>
-    </div>
+    </>
   );
 };
+
+/* Portada original: esfera dorada 3D sobre ondas (components/QuantumScene.tsx), ahora con una galaxia en su centro. */
+const Hero: React.FC = () => (
+  <header className="relative h-screen min-h-[680px] flex items-end lg:items-center overflow-hidden">
+    <HeroScene />
+    {/* viñeta: transparente alrededor de la esfera, crema hacia los bordes */}
+    <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_50%_30%,rgba(249,248,244,0)_0%,rgba(249,248,244,0.25)_38%,rgba(249,248,244,1)_85%)] lg:bg-[radial-gradient(circle_at_70%_45%,rgba(249,248,244,0)_0%,rgba(249,248,244,0.25)_35%,rgba(249,248,244,1)_90%)]" />
+    {/* velo para que el texto respire sobre las ondas */}
+    <div className="absolute inset-x-0 bottom-0 h-[62%] lg:hidden z-0 pointer-events-none bg-gradient-to-t from-tk-cream via-tk-cream/85 to-transparent" />
+    <div className="hidden lg:block absolute inset-y-0 left-0 w-[58%] z-0 pointer-events-none bg-gradient-to-r from-tk-cream via-tk-cream/80 to-transparent" />
+    <GoldDust />
+    <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 pb-24 lg:pb-0">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }} className="max-w-xl lg:max-w-[560px] mx-auto lg:mx-0 text-center lg:text-left">
+        <div className="hidden lg:block"><Eyebrow>Tikún · corrección</Eyebrow></div>
+        <div className="lg:hidden"><Eyebrow center>Tikún · corrección</Eyebrow></div>
+        <h1 className="font-serif text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[5.2rem] font-medium leading-[1.02] mb-6 lg:mb-8 text-tk-ink">
+          Transforma tus patrones internos
+          <span className="block italic font-normal text-stone-500 text-2xl sm:text-3xl lg:text-4xl mt-3 lg:mt-5">expande tu realidad</span>
+        </h1>
+        <p className="max-w-md mx-auto lg:mx-0 text-base md:text-lg text-stone-600 font-light leading-relaxed mb-8 lg:mb-10">
+          Sesiones, programas y talleres para reconocer lo que se repite en tu vida y corregirlo desde la raíz.
+        </p>
+        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-4">
+          <GoldButton href={CALENDLY}>Agenda tu sesión</GoldButton>
+          <GhostLink href="#medios" onClick={scrollTo('medios')}><Play size={14} /> Ver la entrevista</GhostLink>
+        </div>
+      </motion.div>
+    </div>
+    <a href="#tikun" onClick={scrollTo('tikun')} className="absolute bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-[11px] tracking-[0.25em] uppercase text-stone-500 hover:text-tk-ink transition-colors">
+      Descubre
+      <span className="p-2 border border-stone-300 rounded-full bg-white/50"><ArrowDown size={16} /></span>
+    </a>
+  </header>
+);
+
+const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Niño interior', 'Reparenting', 'Coherencia energética', 'Mirada sistémica', 'Psicoterapia'];
+
+const Marquee: React.FC = () => (
+  <div className="border-y border-stone-200 bg-white py-5 overflow-hidden">
+    <div className="flex w-max animate-marquee">
+      {[...KEYWORDS, ...KEYWORDS].map((k, i) => (
+        <span key={i} className="flex items-center gap-8 pr-8 font-serif italic text-lg md:text-xl text-stone-500 whitespace-nowrap">
+          {k}<span className="w-1.5 h-1.5 rotate-45 bg-tk-gold" />
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
+const Tikun: React.FC = () => (
+  <section id="tikun" className="relative py-28 md:py-40 bg-tk-cream overflow-hidden">
+    <div className="absolute -right-10 md:right-10 top-1/2 -translate-y-1/2 font-serif text-[11rem] md:text-[18rem] leading-none text-tk-gold/10 select-none pointer-events-none" dir="rtl" aria-hidden="true">
+      תיקון
+    </div>
+    <div className="max-w-5xl mx-auto px-6 md:px-10 relative">
+      <Reveal><Eyebrow>El significado</Eyebrow></Reveal>
+      <Reveal delay={0.1}>
+        <h2 className="font-serif text-4xl md:text-6xl leading-[1.1] text-tk-ink mb-12">
+          Tikún significa <span className="italic text-tk-gold">corrección</span>: aquello que venimos a reparar en esta vida.
+        </h2>
+      </Reveal>
+      <div className="grid md:grid-cols-2 gap-10 md:gap-16 text-lg text-stone-600 leading-relaxed">
+        <Reveal delay={0.2}>
+          <p>
+            Tikunn viene de la palabra aramea <em>Tikún</em>. Se refiere a los aspectos que estamos llamados a reparar de manera individual, para convertirnos en una contribución colectiva a todo lo que nos rodea.
+          </p>
+        </Reveal>
+        <Reveal delay={0.3}>
+          <p>
+            Nacemos con un Tikún que muestra cómo nuestro pasado influye en nuestro presente, y cómo cada elección que hacemos abre, o cierra, las posibilidades de nuestro futuro.
+          </p>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+);
+
+const STEPS = [
+  { n: '01', t: 'Reconocer', d: 'Identificamos con precisión el patrón inconsciente que se repite: en tus relaciones, tu economía, tu cuerpo o tu negocio.' },
+  { n: '02', t: 'Liberar', d: 'Disolvemos la interferencia con test muscular, protocolos de resonancia y decodificación emocional.' },
+  { n: '03', t: 'Realinear', d: 'Restauramos tu coherencia: lo que pensabas, sentías y elegías vuelve a apuntar en la misma dirección.' },
+  { n: '04', t: 'Expandir', d: 'Anclamos un nuevo estado de posibilidad para que el cambio se sostenga en tu vida cotidiana.' },
+];
+
+const Proceso: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] });
+  const lineH = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+
+  return (
+    <section id="proceso" className="py-28 md:py-36 bg-white">
+      <div className="max-w-7xl mx-auto px-6 md:px-10">
+        <div className="grid lg:grid-cols-12 gap-12 mb-20">
+          <Reveal className="lg:col-span-5">
+            <Eyebrow>El proceso</Eyebrow>
+            <h2 className="font-serif text-4xl md:text-6xl leading-[1.05] text-tk-ink">
+              Del patrón <span className="italic text-stone-500">a la</span> posibilidad
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15} className="lg:col-span-6 lg:col-start-7 flex items-end">
+            <p className="text-lg text-stone-600 leading-relaxed">
+              Cada línea del símbolo de Tikunn empieza fuera de lugar. El trabajo consiste en devolver cada pieza a su sitio, hasta que la figura completa aparece con claridad.
+            </p>
+          </Reveal>
+        </div>
+
+        <div ref={ref} className="relative">
+          <div className="hidden md:block absolute left-[3.25rem] top-0 bottom-0 w-px bg-stone-200">
+            <motion.div style={{ height: lineH }} className="w-px bg-tk-gold" />
+          </div>
+          <div className="space-y-16 md:space-y-20">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={0.05}>
+                <div className="grid grid-cols-[4.5rem_1fr] md:grid-cols-[6.5rem_1fr_14rem] gap-6 md:gap-10 items-center">
+                  <div className="relative z-10 w-[4.5rem] h-[4.5rem] md:w-[6.5rem] md:h-[6.5rem] rounded-full bg-white border border-stone-200 flex items-center justify-center text-tk-gold">
+                    <PatternGlyph chaos={1 - i / 3} className="w-12 h-12 md:w-16 md:h-16" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-semibold tracking-[0.28em] text-tk-gold mb-2">{s.n}</div>
+                    <h3 className="font-serif text-3xl md:text-4xl text-tk-ink mb-3">{s.t}</h3>
+                    <p className="text-stone-600 leading-relaxed max-w-xl">{s.d}</p>
+                  </div>
+                  <div className="hidden md:block text-right font-serif italic text-stone-300 text-7xl">{s.n}</div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const EXPERIENCIAS = [
+  { t: 'Sesiones individuales', d: 'Identificación precisa y disolución de patrones inconscientes mediante test muscular y protocolos de resonancia, restaurando tu coherencia bioenergética para desbloquear situaciones específicas en tu vida.' },
+  { t: 'Programas cuánticos', d: 'Procesos inmersivos de 6 a 12 semanas para generar saltos cuánticos en áreas fundamentales: abundancia financiera, relaciones conscientes y propósito vital.' },
+  { t: 'Resonancia empresarial', d: 'Consultoría estratégica para líderes y fundadores. Alineamos la estructura energética de tu negocio para eliminar fricciones sistémicas y potenciar un crecimiento orgánico.' },
+  { t: 'Talleres de frecuencia', d: 'Experiencias grupales de alto impacto donde usamos sonido, movimiento y consciencia para elevar tu vibración basal y anclar nuevos estados de posibilidad.' },
+  { t: 'Mentoría estratégica', d: 'Acompañamiento 1 a 1 de alto nivel para visionarios que buscan integrar su diseño humano y energético con sus decisiones de negocio e impacto.' },
+];
+
+const Experiencias: React.FC = () => {
+  const [open, setOpen] = useState<number>(0);
+  return (
+    <section id="experiencias" className="py-28 md:py-36 bg-tk-cream">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 grid lg:grid-cols-12 gap-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-32">
+            <Reveal>
+              <Eyebrow>Experiencias</Eyebrow>
+              <h2 className="font-serif text-4xl md:text-5xl leading-[1.1] text-tk-ink mb-8">Formas de trabajar <span className="italic text-tk-gold">juntos</span></h2>
+              <GoldButton href={CALENDLY}>Reserva una sesión</GoldButton>
+            </Reveal>
+          </div>
+        </div>
+        <div className="lg:col-span-8 border-t border-stone-300">
+          {EXPERIENCIAS.map((x, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={x.t} className="border-b border-stone-300">
+                <button onClick={() => setOpen(isOpen ? -1 : i)} className="w-full flex items-center gap-6 md:gap-10 py-7 md:py-9 text-left group">
+                  <span className="text-[11px] font-semibold tracking-[0.28em] text-tk-gold w-8">{String(i + 1).padStart(2, '0')}</span>
+                  <span className={`flex-1 font-serif text-2xl md:text-4xl transition-colors ${isOpen ? 'text-tk-gold' : 'text-tk-ink group-hover:text-tk-gold'}`}>{x.t}</span>
+                  <span className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${isOpen ? 'border-tk-gold bg-tk-gold text-white' : 'border-stone-300 text-stone-500'}`}>
+                    {isOpen ? <Minus size={16} /> : <Plus size={16} />}
+                  </span>
+                </button>
+                <div className={`grid transition-all duration-500 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                  <div className="overflow-hidden">
+                    <p className="pl-14 md:pl-[4.5rem] pr-2 md:pr-14 pb-9 text-lg text-stone-600 leading-relaxed max-w-3xl">{x.d}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Sandy: React.FC = () => {
+  const [more, setMore] = useState(false);
+  return (
+    <section id="sandy" className="relative bg-black text-stone-300 overflow-hidden">
+      <div className="grid lg:grid-cols-2">
+        <div className="relative aspect-[2/3] max-h-[85vh] lg:max-h-none lg:aspect-auto lg:min-h-[720px] w-full">
+          <img src="/sandy-alvo.jpg" alt="Sandy Alvo" className="absolute inset-0 w-full h-full object-contain object-center" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-black" />
+        </div>
+        <div className="px-6 md:px-12 lg:px-16 py-20 md:py-28 max-w-2xl">
+          <Reveal>
+            <Eyebrow>Quién te acompaña</Eyebrow>
+            <h2 className="font-serif text-5xl md:text-6xl text-white mb-8">Sandy Alvo</h2>
+            <p className="text-xl text-stone-200 font-light leading-relaxed mb-6">
+              Durante más de once años he integrado principios de física cuántica, coherencia energética y neurociencia aplicada para transformar procesos personales, familiares, profesionales y empresariales.
+            </p>
+            <p className="text-lg leading-relaxed mb-6">
+              Fundé Tikunn como un espacio de expansión: un laboratorio de transformación donde desarrollo seminarios, clases maestras, experiencias de repatterning y proyectos que buscan elevar la conciencia colectiva.
+            </p>
+          </Reveal>
+          <div className={`grid transition-all duration-700 ${more ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+            <div className="overflow-hidden space-y-6 text-lg leading-relaxed">
+              <p>Nací en Guadalajara, Jalisco, un territorio donde la sabiduría ancestral convive con la visión de futuro.</p>
+              <p>Integro diversas herramientas terapéuticas: psicoterapia, facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Trabajo de manera profunda con el C-PTSD, el Niño Interior, el reparenting y la actualización de patrones que limitan la vida cotidiana. Mi camino incorpora la base de los Programas de 12 Pasos, la comprensión de los sistemas disfuncionales y una mirada sistémica que atraviesa cada proceso.</p>
+              <p>Vivo en Baja California, donde equilibro la práctica terapéutica con la maternidad consciente junto a mi familia. Acompaño a empresarios, líderes y familias de alto rendimiento a disolver interferencias inconscientes y amplificar impacto, claridad y propósito.</p>
+            </div>
+          </div>
+          <button onClick={() => setMore(!more)} className="mt-6 text-xs font-semibold tracking-[0.2em] uppercase text-tk-gold border-b border-tk-gold/40 pb-1 hover:border-tk-gold">
+            {more ? 'Leer menos' : 'Leer biografía completa'}
+          </button>
+          <figure className="mt-14 pt-10 border-t border-stone-700">
+            <blockquote className="font-serif italic text-2xl md:text-3xl text-white leading-snug mb-4">
+              “Lo extraordinario siempre es posible, sin importar qué.”
+            </blockquote>
+            <figcaption className="text-[11px] tracking-[0.25em] uppercase text-stone-500">Chloe Faith Wordsworth</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Medios: React.FC = () => {
+  const [play, setPlay] = useState(false);
+  return (
+    <section id="medios" className="py-28 md:py-36 bg-white">
+      <div className="max-w-6xl mx-auto px-6 md:px-10">
+        <div className="grid lg:grid-cols-12 gap-10 mb-14 items-end">
+          <Reveal className="lg:col-span-7">
+            <Eyebrow>En medios</Eyebrow>
+            <h2 className="font-serif text-4xl md:text-6xl leading-[1.08] text-tk-ink">
+              ¿Cómo romper patrones y encontrar tu <span className="italic text-tk-gold">propósito de vida</span>?
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15} className="lg:col-span-5">
+            <p className="text-lg text-stone-600 leading-relaxed">
+              Sandy conversa sobre los patrones que heredamos, cómo se corrigen y lo que cambia cuando decides transformarlos desde adentro.
+            </p>
+            <p className="mt-4 text-[11px] tracking-[0.25em] uppercase text-stone-400">Campestre Media · Cosas de Mujeres · Diciembre 2026</p>
+          </Reveal>
+        </div>
+        <Reveal>
+          <div className="relative aspect-video rounded-2xl overflow-hidden bg-tk-ink shadow-[0_30px_80px_-30px_rgba(28,25,23,0.45)]">
+            {play ? (
+              <iframe
+                className="absolute inset-0 w-full h-full"
+                src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0`}
+                title="Entrevista a Sandy Alvo"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            ) : (
+              <button onClick={() => setPlay(true)} className="group absolute inset-0 w-full h-full" aria-label="Reproducir entrevista">
+                <img src={`https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`} alt="" className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-90 group-hover:scale-[1.02] transition-all duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-tk-ink/70 to-transparent" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-tk-cream/95 flex items-center justify-center text-tk-gold shadow-xl group-hover:scale-110 transition-transform duration-500">
+                    <Play size={30} className="ml-1" fill="currentColor" />
+                  </span>
+                </span>
+                <span className="absolute left-6 bottom-6 text-left text-white font-serif italic text-xl md:text-2xl">Entrevista con Sandy Alvo</span>
+              </button>
+            )}
+          </div>
+        </Reveal>
+        <div className="mt-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <p className="font-serif italic text-2xl text-tk-ink">¿Te resonó la entrevista? Da el siguiente paso.</p>
+          <div className="flex items-center gap-6">
+            <GoldButton href={AGENDA_ENTREVISTA}>Agenda tu sesión</GoldButton>
+            <GhostLink href={`https://youtu.be/${VIDEO_ID}`} external>Ver en YouTube</GhostLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* Para agregar un curso: copia un bloque y cambia los datos. La imagen va en /public. */
+const CURSOS = [
+  {
+    titulo: 'Janucá: Enciende tu luz',
+    tipo: 'Clase especial',
+    fecha: '4 de diciembre de 2026',
+    detalle: 'Árbol genealógico, memoria y transmisión: ocho luces para honrar tu historia. 120 minutos.',
+    img: '/curso-januca-2026.jpg',
+    formato: 'landscape',
+  },
+  {
+    titulo: 'Espiral de Intenciones 2026',
+    tipo: 'Taller online',
+    fecha: '19 de diciembre de 2025 y 23 de enero de 2026',
+    detalle: 'Deja de forzar tu futuro y aprende a fluir con el universo.',
+    img: '/curso-espiral-2025.jpg',
+    formato: 'portrait',
+  },
+];
+
+const Cursos: React.FC = () => (
+  <section id="cursos" className="py-28 md:py-36 bg-tk-cream border-t border-stone-200">
+    <div className="max-w-7xl mx-auto px-6 md:px-10">
+      <div className="grid lg:grid-cols-12 gap-10 mb-16 items-end">
+        <Reveal className="lg:col-span-7">
+          <Eyebrow>Historial de cursos</Eyebrow>
+          <h2 className="font-serif text-4xl md:text-6xl leading-[1.08] text-tk-ink">
+            Encuentros <span className="italic text-tk-gold">recientes</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={0.15} className="lg:col-span-5">
+          <p className="text-lg text-stone-600 leading-relaxed">
+            Clases y talleres que ya se realizaron. Si quieres enterarte de la próxima fecha antes que nadie, escríbenos.
+          </p>
+        </Reveal>
+      </div>
+      <div className="grid md:grid-cols-2 gap-8 md:gap-10">
+        {CURSOS.map((c, i) => (
+          <Reveal key={c.titulo} delay={i * 0.1}>
+            <article className="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-200 hover:border-tk-gold/60 transition-colors">
+              <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+                <img src={c.img} alt={c.titulo} className={`absolute inset-0 w-full h-full object-cover ${c.formato === 'portrait' ? 'object-[50%_40%]' : ''} group-hover:scale-[1.03] transition-transform duration-700`} />
+                <span className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/90 text-[10px] font-semibold tracking-[0.2em] uppercase text-stone-600">Realizado</span>
+              </div>
+              <div className="p-8 flex-1 flex flex-col">
+                <div className="text-[11px] font-semibold tracking-[0.25em] uppercase text-tk-gold mb-3">{c.tipo} · {c.fecha}</div>
+                <h3 className="font-serif text-3xl text-tk-ink mb-3">{c.titulo}</h3>
+                <p className="text-stone-600 leading-relaxed">{c.detalle}</p>
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal>
+        <div className="mt-10 flex flex-col md:flex-row items-center justify-between gap-6 p-8 md:p-10 rounded-2xl border border-dashed border-tk-gold/50">
+          <div>
+            <div className="text-[11px] font-semibold tracking-[0.25em] uppercase text-tk-gold mb-2">Próximo encuentro</div>
+            <p className="font-serif text-2xl text-tk-ink">Fechas por anunciar</p>
+          </div>
+          <GhostLink href="mailto:info@tikunn.com?subject=Quiero%20recibir%20las%20pr%C3%B3ximas%20fechas">Avísame de la próxima fecha</GhostLink>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+);
+
+const TESTIMONIOS = [
+  { q: 'Tikunn cambió mi perspectiva completamente. Logré desbloquear patrones que llevaba años repitiendo y encontrar una paz que no conocía.', a: 'María González', r: 'Emprendedora' },
+  { q: 'La claridad que obtuve en las sesiones es impresionante. Mi negocio fluye de una manera totalmente distinta desde que realineé mi energía.', a: 'Carlos Rodríguez', r: 'Director creativo' },
+  { q: 'Una experiencia profunda y transformadora. Sandy tiene una capacidad única para ver lo que está oculto y guiarte hacia tu verdad.', a: 'Ana López', r: 'Arquitecta' },
+  { q: 'Cada sesión me ayuda a ver con claridad lo que antes no podía reconocer. Salgo más en paz, más centrado y con un sentido renovado de dirección.', a: 'Javier Martínez', r: 'Consultor' },
+];
+
+const Testimonios: React.FC = () => {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((p) => (p + 1) % TESTIMONIOS.length), 8000);
+    return () => clearInterval(t);
+  }, [i]);
+  const t = TESTIMONIOS[i];
+  return (
+    <section className="py-28 md:py-36 bg-white">
+      <div className="max-w-5xl mx-auto px-6 md:px-10 text-center">
+        <Eyebrow center>Testimonios</Eyebrow>
+        <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="min-h-[16rem] md:min-h-[14rem]">
+          <p className="font-serif text-2xl md:text-4xl leading-snug text-tk-ink mb-10">“{t.q}”</p>
+          <div className="text-sm font-semibold text-tk-ink">{t.a}</div>
+          <div className="text-[11px] tracking-[0.25em] uppercase text-stone-400 mt-1">{t.r}</div>
+        </motion.div>
+        <div className="flex items-center justify-center gap-6 mt-10">
+          <button onClick={() => setI((i - 1 + TESTIMONIOS.length) % TESTIMONIOS.length)} className="p-2 text-stone-400 hover:text-tk-gold" aria-label="Anterior"><ChevronLeft /></button>
+          <div className="flex gap-2">
+            {TESTIMONIOS.map((_, k) => (
+              <button key={k} onClick={() => setI(k)} aria-label={`Testimonio ${k + 1}`} className={`h-1.5 rounded-full transition-all duration-500 ${k === i ? 'w-8 bg-tk-gold' : 'w-1.5 bg-stone-300'}`} />
+            ))}
+          </div>
+          <button onClick={() => setI((i + 1) % TESTIMONIOS.length)} className="p-2 text-stone-400 hover:text-tk-gold" aria-label="Siguiente"><ChevronRight /></button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Cierre: React.FC = () => (
+  <section id="agenda" className="relative py-28 md:py-40 bg-tk-cream overflow-hidden border-t border-stone-200">
+    <PatternGlyph chaos={0} className="absolute -right-24 -bottom-24 w-[420px] h-[420px] text-tk-gold/15 pointer-events-none" />
+    <div className="max-w-4xl mx-auto px-6 md:px-10 text-center relative">
+      <Reveal>
+        <Eyebrow center>Agenda</Eyebrow>
+        <h2 className="font-serif text-5xl md:text-7xl leading-[1.05] text-tk-ink mb-8">
+          Tu siguiente patrón <span className="italic text-tk-gold">empieza hoy</span>
+        </h2>
+        <p className="text-lg md:text-xl text-stone-600 leading-relaxed mb-12 max-w-2xl mx-auto">
+          Reserva una sesión 1:1, en línea o presencial, para un proceso profundo de transformación personal.
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+          <GoldButton href={CALENDLY}><Calendar size={16} /> Reservar ahora</GoldButton>
+          <GhostLink href="mailto:info@tikunn.com">Escríbenos</GhostLink>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+);
+
+const Footer: React.FC = () => (
+  <footer className="bg-tk-ink text-stone-400 py-16">
+    <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div className="flex items-center gap-4">
+        <img src="/tikunn-simbolo.png" alt="" className="h-10 w-auto" />
+        <span className="font-serif text-white text-xl tracking-[0.3em]">TIKUNN</span>
+      </div>
+      <p className="text-[11px] tracking-[0.25em] uppercase text-center">Sesiones · Seminarios · Experiencias cuánticas</p>
+      <div className="text-center md:text-right">
+        <a href="mailto:info@tikunn.com" className="text-tk-gold hover:text-white transition-colors text-sm">info@tikunn.com</a>
+        <div className="text-xs mt-2 text-stone-500">© {new Date().getFullYear()} Tikunn</div>
+      </div>
+    </div>
+  </footer>
+);
+
+const App: React.FC = () => (
+  <div className="min-h-screen bg-tk-cream text-tk-ink selection:bg-tk-gold selection:text-white">
+    <Nav />
+    <Hero />
+    <Marquee />
+    <main>
+      <Tikun />
+      <Proceso />
+      <Experiencias />
+      <Sandy />
+      <Medios />
+      <Cursos />
+      <Testimonios />
+      <Cierre />
+    </main>
+    <Footer />
+  </div>
+);
 
 export default App;
