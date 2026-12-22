@@ -199,7 +199,7 @@ const Tikun: React.FC = () => (
 );
 
 const STEPS = [
-  { n: '01', t: 'Reconocer', d: 'Identificamos con precisión el patrón inconsciente que se repite: en tus relaciones, tu economía o tu negocio.' },
+  { n: '01', t: 'Reconocer', d: 'Identificamos juntos el patrón que se repite: en tus relaciones, tu economía o tu negocio.' },
   { n: '02', t: 'Liberar', d: 'Trabajamos ese patrón con test muscular, protocolos de resonancia y decodificación emocional.' },
   { n: '03', t: 'Realinear', d: 'Buscamos que lo que piensas, sientes y eliges apunte en la misma dirección.' },
   { n: '04', t: 'Expandir', d: 'Definimos acciones concretas para llevar lo aprendido a tu vida cotidiana.' },
@@ -325,7 +325,7 @@ const Sandy: React.FC = () => {
           <div className={`grid transition-all duration-700 ${more ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
             <div className="overflow-hidden space-y-6 text-lg leading-relaxed">
               <p>Nací en Guadalajara, Jalisco, un territorio donde la sabiduría ancestral convive con la visión de futuro.</p>
-              <p>Integro diversas herramientas de coaching y desarrollo personal: facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Exploro contigo los patrones que se repiten en la vida cotidiana, con una mirada sistémica que atraviesa cada proceso.</p>
+              <p>Integro diversas herramientas de coaching y desarrollo personal: facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Exploro contigo los patrones que se repiten en la vida cotidiana, con una mirada sistémica que atraviesa cada proceso. Mi acompañamiento se basa en mi experiencia y en los diplomados que he cursado en México.</p>
               <p>Vivo en Baja California, donde equilibro mi trabajo de acompañamiento con la maternidad consciente junto a mi familia. Acompaño a empresarios, líderes y familias de alto rendimiento a reconocer sus patrones y amplificar impacto, claridad y propósito.</p>
             </div>
           </div>
@@ -482,10 +482,20 @@ const Cierre: React.FC = () => (
           <GoldButton href={CALENDLY}><Calendar size={16} /> Reservar ahora</GoldButton>
           <GhostLink href="mailto:info@tikunn.com">Escríbenos</GhostLink>
         </div>
+        <p className="mt-12 max-w-xl mx-auto text-sm text-stone-500 leading-relaxed">
+          Aquí recibes acompañamiento y asesoría. Las decisiones y los avances son tuyos, y no se garantizan resultados.
+        </p>
       </Reveal>
     </div>
   </section>
 );
+
+const AVISO = [
+  ['El servicio', 'Tikunn ofrece acompañamiento y asesoría con base en la experiencia de Sandy Alvo y en sus diplomados. El pago corresponde a la sesión, no a un resultado. Cada persona es responsable de sus decisiones y de su proceso.'],
+  ['El contenido', 'Lo que Sandy comparte en esta página, redes sociales, reels, entrevistas, clases y cursos es informativo y educativo. No es un consejo personal, no sustituye a un profesional y no crea una relación de servicio. Cada quien decide cómo lo interpreta y cómo lo usa.'],
+  ['Imagen, voz y materiales', 'No se permite usar, editar ni sacar de contexto la imagen, la voz o los materiales de Sandy Alvo y Tikunn sin permiso por escrito. Puedes compartir los enlaces originales. Para pedir permiso, escribe a info@tikunn.com.'],
+  ['Emergencias', 'Tikunn no atiende crisis. Si tú u otra persona está en peligro, llama al número de emergencias de tu país.'],
+];
 
 const Footer: React.FC = () => (
   <footer className="bg-tk-ink text-stone-400 py-16">
@@ -503,6 +513,19 @@ const Footer: React.FC = () => (
     <p className="max-w-3xl mx-auto px-6 md:px-10 mt-12 pt-8 border-t border-stone-700 text-center text-sm leading-relaxed text-stone-400">
       Los servicios de Tikunn son de coaching y desarrollo personal. No son psicoterapia, atención médica ni tratamiento de salud mental, y no los sustituyen. Sandy Alvo no tiene licencia de profesional de la salud en Estados Unidos.
     </p>
+    <details id="aviso-legal" className="group max-w-3xl mx-auto px-6 md:px-10 mt-8 text-sm leading-relaxed text-stone-400">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-center gap-2 py-2 text-tk-gold hover:text-white transition-colors">
+        Aviso legal, contenido e imagen <Plus size={14} className="transition-transform group-open:rotate-45" />
+      </summary>
+      <div className="mt-6 space-y-6">
+        {AVISO.map(([titulo, texto]) => (
+          <div key={titulo}>
+            <h3 className="font-serif text-lg text-white mb-1">{titulo}</h3>
+            <p>{texto}</p>
+          </div>
+        ))}
+      </div>
+    </details>
   </footer>
 );
 
