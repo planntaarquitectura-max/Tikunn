@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TIKUNN · Acuerdo de acompañamiento</title>
+    <meta name="description" content="Léelo y acéptalo antes de tu sesión con Sandy Alvo. Recibirás una copia por correo." />
+    <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TIKUNN" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content="https://www.tikunn.com/acuerdo" />
+    <meta property="og:title" content="TIKUNN · Acuerdo de acompañamiento" />
+    <meta property="og:description" content="Léelo y acéptalo antes de tu sesión con Sandy Alvo. Recibirás una copia por correo." />
+    <meta property="og:image" content="https://www.tikunn.com/acuerdo/vista-previa.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TIKUNN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/tikunn-simbolo.png" />
+    <style>
+      body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 32px 24px; background: #F9F8F4; color: #292524; font-family: Inter, Arial, sans-serif; text-align: center; }
+      .palabra { margin-top: 20px; }
+      h1 { margin: 36px 0 12px; font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.25; color: #1C1917; }
+      p { margin: 0 0 32px; max-width: 24rem; line-height: 1.6; color: #57534E; }
+      a { display: inline-block; padding: 16px 32px; background: #1C1917; color: #F9F8F4; text-decoration: none; }
+      a:focus-visible { outline: 2px solid #C5A059; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <img src="/tikunn-simbolo.png" alt="" height="110" />
+    <img class="palabra" src="/tikunn-palabra.png" alt="TIKUNN" height="26" />
+    <h1>Acuerdo de acompañamiento</h1>
+    <p>Estamos abriendo el formulario. Si no se abre solo, toca el botón.</p>
+    <a id="formulario" href="https://docs.google.com/forms/d/e/1FAIpQLSd7CDP0YGl7huJE2ZOYUkTc28o8Mq2dfM5beHCMPF0KqLHihQ/viewform">Abrir el acuerdo</a>
+    <!-- Redirige con JavaScript, no desde el servidor, para que WhatsApp lea la vista previa de esta página y no la de Google. -->
+    <script>
+      window.location.replace(document.getElementById('formulario').href);
+    </script>
+  </body>
+</html>
