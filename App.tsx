@@ -156,7 +156,7 @@ const Hero: React.FC = () => (
   </header>
 );
 
-const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Niño interior', 'Reparenting', 'Coherencia energética', 'Mirada sistémica', 'Psicoterapia'];
+const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Niño interior', 'Coherencia energética', 'Mirada sistémica', 'Coaching personal'];
 
 const Marquee: React.FC = () => (
   <div className="border-y border-stone-200 bg-white py-5 overflow-hidden">
@@ -199,8 +199,8 @@ const Tikun: React.FC = () => (
 );
 
 const STEPS = [
-  { n: '01', t: 'Reconocer', d: 'Identificamos con precisión el patrón inconsciente que se repite: en tus relaciones, tu economía, tu cuerpo o tu negocio.' },
-  { n: '02', t: 'Liberar', d: 'Disolvemos la interferencia con test muscular, protocolos de resonancia y decodificación emocional.' },
+  { n: '01', t: 'Reconocer', d: 'Identificamos con precisión el patrón inconsciente que se repite: en tus relaciones, tu economía o tu negocio.' },
+  { n: '02', t: 'Liberar', d: 'Trabajamos ese patrón con test muscular, protocolos de resonancia y decodificación emocional.' },
   { n: '03', t: 'Realinear', d: 'Restauramos tu coherencia: lo que pensabas, sentías y elegías vuelve a apuntar en la misma dirección.' },
   { n: '04', t: 'Expandir', d: 'Anclamos un nuevo estado de posibilidad para que el cambio se sostenga en tu vida cotidiana.' },
 ];
@@ -255,7 +255,7 @@ const Proceso: React.FC = () => {
 };
 
 const EXPERIENCIAS = [
-  { t: 'Sesiones individuales', d: 'Identificación precisa y disolución de patrones inconscientes mediante test muscular y protocolos de resonancia, restaurando tu coherencia bioenergética para desbloquear situaciones específicas en tu vida.' },
+  { t: 'Sesiones individuales', d: 'Coaching uno a uno para reconocer los patrones que se repiten en tu vida y definir tus próximos pasos. Las sesiones pueden incluir test muscular y protocolos de resonancia.' },
   { t: 'Programas cuánticos', d: 'Procesos inmersivos de 6 a 12 semanas para generar saltos cuánticos en áreas fundamentales: abundancia financiera, relaciones conscientes y propósito vital.' },
   { t: 'Resonancia empresarial', d: 'Consultoría estratégica para líderes y fundadores. Alineamos la estructura energética de tu negocio para eliminar fricciones sistémicas y potenciar un crecimiento orgánico.' },
   { t: 'Talleres de frecuencia', d: 'Experiencias grupales de alto impacto donde usamos sonido, movimiento y consciencia para elevar tu vibración basal y anclar nuevos estados de posibilidad.' },
@@ -325,8 +325,8 @@ const Sandy: React.FC = () => {
           <div className={`grid transition-all duration-700 ${more ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
             <div className="overflow-hidden space-y-6 text-lg leading-relaxed">
               <p>Nací en Guadalajara, Jalisco, un territorio donde la sabiduría ancestral convive con la visión de futuro.</p>
-              <p>Integro diversas herramientas terapéuticas: psicoterapia, facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Trabajo de manera profunda con el C-PTSD, el Niño Interior, el reparenting y la actualización de patrones que limitan la vida cotidiana. Mi camino incorpora la base de los Programas de 12 Pasos, la comprensión de los sistemas disfuncionales y una mirada sistémica que atraviesa cada proceso.</p>
-              <p>Vivo en Baja California, donde equilibro la práctica terapéutica con la maternidad consciente junto a mi familia. Acompaño a empresarios, líderes y familias de alto rendimiento a disolver interferencias inconscientes y amplificar impacto, claridad y propósito.</p>
+              <p>Integro diversas herramientas de coaching y desarrollo personal: facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Exploro contigo el Niño Interior y los patrones que limitan la vida cotidiana. Mi camino incorpora la base de los Programas de 12 Pasos, la comprensión de los sistemas disfuncionales y una mirada sistémica que atraviesa cada proceso.</p>
+              <p>Vivo en Baja California, donde equilibro mi trabajo de acompañamiento con la maternidad consciente junto a mi familia. Acompaño a empresarios, líderes y familias de alto rendimiento a reconocer sus patrones y amplificar impacto, claridad y propósito.</p>
             </div>
           </div>
           <button onClick={() => setMore(!more)} className="mt-6 text-xs font-semibold tracking-[0.2em] uppercase text-tk-gold border-b border-tk-gold/40 pb-1 hover:border-tk-gold">
@@ -537,6 +537,9 @@ const Footer: React.FC = () => (
         <div className="text-xs mt-2 text-stone-500">© {new Date().getFullYear()} Tikunn</div>
       </div>
     </div>
+    <p className="max-w-3xl mx-auto px-6 md:px-10 mt-12 pt-8 border-t border-stone-700 text-center text-sm leading-relaxed text-stone-400">
+      Los servicios de Tikunn son de coaching y desarrollo personal. No son psicoterapia, atención médica ni tratamiento de salud mental, y no los sustituyen. Sandy Alvo no tiene licencia de profesional de la salud en Estados Unidos.
+    </p>
   </footer>
 );
 
