@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Menu, X, ArrowRight, ArrowDown, ChevronLeft, ChevronRight, Calendar, Play, Plus, Minus } from 'lucide-react';
+import { Menu, X, ArrowRight, ArrowDown, Calendar, Play, Plus, Minus } from 'lucide-react';
 import { PatternGlyph } from './components/PatternSymbol';
 import { HeroScene } from './components/QuantumScene';
 import { GoldDust } from './components/GoldDust';
@@ -141,7 +141,7 @@ const Hero: React.FC = () => (
           <span className="block italic font-normal text-stone-500 text-2xl sm:text-3xl lg:text-4xl mt-3 lg:mt-5">expande tu realidad</span>
         </h1>
         <p className="max-w-md mx-auto lg:mx-0 text-base md:text-lg text-stone-600 font-light leading-relaxed mb-8 lg:mb-10">
-          Sesiones, programas y talleres para reconocer lo que se repite en tu vida y corregirlo desde la raíz.
+          Sesiones, programas y talleres para reconocer lo que se repite en tu vida y elegir un camino distinto.
         </p>
         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-4">
           <GoldButton href={CALENDLY}>Agenda tu sesión</GoldButton>
@@ -156,7 +156,7 @@ const Hero: React.FC = () => (
   </header>
 );
 
-const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Niño interior', 'Coherencia energética', 'Mirada sistémica', 'Coaching personal'];
+const KEYWORDS = ['Física cuántica aplicada', 'Constelaciones familiares', 'Decodificación emocional', 'Coherencia energética', 'Mirada sistémica', 'Coaching personal'];
 
 const Marquee: React.FC = () => (
   <div className="border-y border-stone-200 bg-white py-5 overflow-hidden">
@@ -201,8 +201,8 @@ const Tikun: React.FC = () => (
 const STEPS = [
   { n: '01', t: 'Reconocer', d: 'Identificamos con precisión el patrón inconsciente que se repite: en tus relaciones, tu economía o tu negocio.' },
   { n: '02', t: 'Liberar', d: 'Trabajamos ese patrón con test muscular, protocolos de resonancia y decodificación emocional.' },
-  { n: '03', t: 'Realinear', d: 'Restauramos tu coherencia: lo que pensabas, sentías y elegías vuelve a apuntar en la misma dirección.' },
-  { n: '04', t: 'Expandir', d: 'Anclamos un nuevo estado de posibilidad para que el cambio se sostenga en tu vida cotidiana.' },
+  { n: '03', t: 'Realinear', d: 'Buscamos que lo que piensas, sientes y eliges apunte en la misma dirección.' },
+  { n: '04', t: 'Expandir', d: 'Definimos acciones concretas para llevar lo aprendido a tu vida cotidiana.' },
 ];
 
 const Proceso: React.FC = () => {
@@ -256,9 +256,9 @@ const Proceso: React.FC = () => {
 
 const EXPERIENCIAS = [
   { t: 'Sesiones individuales', d: 'Coaching uno a uno para reconocer los patrones que se repiten en tu vida y definir tus próximos pasos. Las sesiones pueden incluir test muscular y protocolos de resonancia.' },
-  { t: 'Programas cuánticos', d: 'Procesos inmersivos de 6 a 12 semanas para generar saltos cuánticos en áreas fundamentales: abundancia financiera, relaciones conscientes y propósito vital.' },
-  { t: 'Resonancia empresarial', d: 'Consultoría estratégica para líderes y fundadores. Alineamos la estructura energética de tu negocio para eliminar fricciones sistémicas y potenciar un crecimiento orgánico.' },
-  { t: 'Talleres de frecuencia', d: 'Experiencias grupales de alto impacto donde usamos sonido, movimiento y consciencia para elevar tu vibración basal y anclar nuevos estados de posibilidad.' },
+  { t: 'Programas cuánticos', d: 'Procesos de coaching de 6 a 12 semanas para trabajar áreas fundamentales: relación con el dinero, relaciones conscientes y propósito vital.' },
+  { t: 'Resonancia empresarial', d: 'Consultoría estratégica para líderes y fundadores. Miramos tu negocio como un sistema para identificar fricciones y ordenar los siguientes pasos.' },
+  { t: 'Talleres de frecuencia', d: 'Experiencias grupales de alto impacto donde usamos sonido, movimiento y consciencia para explorar nuevas posibilidades.' },
   { t: 'Mentoría estratégica', d: 'Acompañamiento 1 a 1 de alto nivel para visionarios que buscan integrar su diseño humano y energético con sus decisiones de negocio e impacto.' },
 ];
 
@@ -316,7 +316,7 @@ const Sandy: React.FC = () => {
             <Eyebrow>Quién te acompaña</Eyebrow>
             <h2 className="font-serif text-5xl md:text-6xl text-white mb-8">Sandy Alvo</h2>
             <p className="text-xl text-stone-200 font-light leading-relaxed mb-6">
-              Durante más de once años he integrado principios de física cuántica, coherencia energética y neurociencia aplicada para transformar procesos personales, familiares, profesionales y empresariales.
+              Durante más de once años he integrado principios de física cuántica y coherencia energética para acompañar procesos personales, familiares, profesionales y empresariales.
             </p>
             <p className="text-lg leading-relaxed mb-6">
               Fundé Tikunn como un espacio de expansión: un laboratorio de transformación donde desarrollo seminarios, clases maestras, experiencias de repatterning y proyectos que buscan elevar la conciencia colectiva.
@@ -325,7 +325,7 @@ const Sandy: React.FC = () => {
           <div className={`grid transition-all duration-700 ${more ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
             <div className="overflow-hidden space-y-6 text-lg leading-relaxed">
               <p>Nací en Guadalajara, Jalisco, un territorio donde la sabiduría ancestral convive con la visión de futuro.</p>
-              <p>Integro diversas herramientas de coaching y desarrollo personal: facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Exploro contigo el Niño Interior y los patrones que limitan la vida cotidiana. Mi camino incorpora la base de los Programas de 12 Pasos, la comprensión de los sistemas disfuncionales y una mirada sistémica que atraviesa cada proceso.</p>
+              <p>Integro diversas herramientas de coaching y desarrollo personal: facilitación de procesos individuales, física cuántica aplicada, decodificación emocional y constelaciones familiares. Exploro contigo los patrones que se repiten en la vida cotidiana, con una mirada sistémica que atraviesa cada proceso.</p>
               <p>Vivo en Baja California, donde equilibro mi trabajo de acompañamiento con la maternidad consciente junto a mi familia. Acompaño a empresarios, líderes y familias de alto rendimiento a reconocer sus patrones y amplificar impacto, claridad y propósito.</p>
             </div>
           </div>
@@ -466,43 +466,6 @@ const Cursos: React.FC = () => (
   </section>
 );
 
-const TESTIMONIOS = [
-  { q: 'Tikunn cambió mi perspectiva completamente. Logré desbloquear patrones que llevaba años repitiendo y encontrar una paz que no conocía.', a: 'María González', r: 'Emprendedora' },
-  { q: 'La claridad que obtuve en las sesiones es impresionante. Mi negocio fluye de una manera totalmente distinta desde que realineé mi energía.', a: 'Carlos Rodríguez', r: 'Director creativo' },
-  { q: 'Una experiencia profunda y transformadora. Sandy tiene una capacidad única para ver lo que está oculto y guiarte hacia tu verdad.', a: 'Ana López', r: 'Arquitecta' },
-  { q: 'Cada sesión me ayuda a ver con claridad lo que antes no podía reconocer. Salgo más en paz, más centrado y con un sentido renovado de dirección.', a: 'Javier Martínez', r: 'Consultor' },
-];
-
-const Testimonios: React.FC = () => {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((p) => (p + 1) % TESTIMONIOS.length), 8000);
-    return () => clearInterval(t);
-  }, [i]);
-  const t = TESTIMONIOS[i];
-  return (
-    <section className="py-28 md:py-36 bg-white">
-      <div className="max-w-5xl mx-auto px-6 md:px-10 text-center">
-        <Eyebrow center>Testimonios</Eyebrow>
-        <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="min-h-[16rem] md:min-h-[14rem]">
-          <p className="font-serif text-2xl md:text-4xl leading-snug text-tk-ink mb-10">“{t.q}”</p>
-          <div className="text-sm font-semibold text-tk-ink">{t.a}</div>
-          <div className="text-[11px] tracking-[0.25em] uppercase text-stone-400 mt-1">{t.r}</div>
-        </motion.div>
-        <div className="flex items-center justify-center gap-6 mt-10">
-          <button onClick={() => setI((i - 1 + TESTIMONIOS.length) % TESTIMONIOS.length)} className="p-2 text-stone-400 hover:text-tk-gold" aria-label="Anterior"><ChevronLeft /></button>
-          <div className="flex gap-2">
-            {TESTIMONIOS.map((_, k) => (
-              <button key={k} onClick={() => setI(k)} aria-label={`Testimonio ${k + 1}`} className={`h-1.5 rounded-full transition-all duration-500 ${k === i ? 'w-8 bg-tk-gold' : 'w-1.5 bg-stone-300'}`} />
-            ))}
-          </div>
-          <button onClick={() => setI((i + 1) % TESTIMONIOS.length)} className="p-2 text-stone-400 hover:text-tk-gold" aria-label="Siguiente"><ChevronRight /></button>
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const Cierre: React.FC = () => (
   <section id="agenda" className="relative py-28 md:py-40 bg-tk-cream overflow-hidden border-t border-stone-200">
     <PatternGlyph chaos={0} className="absolute -right-24 -bottom-24 w-[420px] h-[420px] text-tk-gold/15 pointer-events-none" />
@@ -555,7 +518,6 @@ const App: React.FC = () => (
       <Sandy />
       <Medios />
       <Cursos />
-      <Testimonios />
       <Cierre />
     </main>
     <Footer />
